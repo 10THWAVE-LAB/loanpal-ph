@@ -3,20 +3,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LoanPal PH — Pautang & Student Registration System</title>
 <meta name="description" content="LoanPal PH — student registration, pautang loans, payments and overdue tracking.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2310b981'/%3E%3Cstop offset='1' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Ctext x='50' y='70' font-size='58' font-family='Arial' font-weight='900' fill='white' text-anchor='middle'%3E%E2%82%B1%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M50 12A27 27 0 1 0 58 39' fill='none' stroke='%230E7C7B' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M58 39a27 27 0 0 1-13 17' fill='none' stroke='%23F58220' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='35' cy='25' r='11' fill='none' stroke='%23F58220' stroke-width='3.5'/%3E%3Ctext x='35' y='32' font-size='17' font-family='Arial' font-weight='800' fill='%230E7C7B' text-anchor='middle'%3E%E2%82%B1%3C/text%3E%3Cpath d='M12 43c8 5 17 6 27 1l9-5c3-2 6 2 3 5-8 8-24 10-36 5l-5-2c-3-1-1-6 2-4z' fill='none' stroke='%230E7C7B' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#fdf7ee;--panel:#fffdf8;--panel2:#fff6e9;--line:#f0e0c8;--txt:#17324a;--mut:#7d8b98;--teal:#0d9488;--teal2:#0b7c74;--org:#ff7a1a;--red:#e5484d;--amb:#d97706;--sky:#0d9488}
+:root{--bg:#FFFBF2;--panel:#FFFBF2;--panel2:#fff6e9;--line:#f0e0c8;--txt:#173A44;--mut:#7d8b98;--teal:#0E7C7B;--teal2:#0E7C7B;--org:#F58220;--red:#e5484d;--amb:#d97706;--sky:#0E7C7B;--tint:#E6F4F3}
 body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(700px 420px at 92% -5%,rgba(255,166,88,.35),transparent 60%),radial-gradient(760px 480px at -8% 105%,rgba(45,212,191,.28),transparent 60%),linear-gradient(160deg,#fdf7ee,#fef3e2 55%,#eefaf5);color:var(--txt);min-height:100vh}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0}
 input,select,textarea{background:#fff;border:1.5px solid #ead9bf;border-radius:13px;padding:11px 13px;width:100%;outline:none;color:var(--txt)}
 input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,.15)}
 label{font-size:12px;color:var(--mut);display:block;margin:0 0 6px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.logo{display:flex;align-items:center;gap:11px;font-weight:900;font-size:23px;letter-spacing:-.02em;white-space:nowrap;color:var(--teal2)}
-.logoMark{width:44px;height:44px;flex:none;border-radius:14px;background:linear-gradient(135deg,var(--teal),#14b8a6);display:grid;place-items:center;font-size:26px;color:#fff;box-shadow:0 8px 20px rgba(13,148,136,.35);position:relative}
-.logoMark:after{content:"";position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;border-radius:50%;background:var(--org);border:2.5px solid #fff}
-.logo span{color:var(--org)} .logo small{display:block;font-size:10px;letter-spacing:.14em;color:var(--mut);font-weight:700;text-transform:none}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:25px;letter-spacing:-.02em;white-space:nowrap;color:var(--txt)}
+.logoMark{width:54px;height:54px;flex:none;display:block;overflow:visible}
+.logo span{color:var(--teal)} .logo small{display:block;font-size:9.5px;letter-spacing:.16em;color:var(--teal);font-weight:800;text-transform:uppercase;margin-top:2px}
 #login{min-height:100vh;display:grid;place-items:center;padding:22px}
 .loginCard{width:min(1020px,100%);display:grid;grid-template-columns:1.1fr .9fr;background:var(--panel);border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:0 30px 70px rgba(146,100,40,.22)}
 .loginHero{padding:44px;background:linear-gradient(155deg,#e6f7f2,#fff3df 70%)}
@@ -41,15 +40,15 @@ label{font-size:12px;color:var(--mut);display:block;margin:0 0 6px;font-weight:7
 .err{display:none;background:#fdecec;border:1px solid #f3c2c2;color:#b42318;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.5;font-weight:600}
 .err.show{display:block}
 #app{display:none;min-height:100vh}
-.layout{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
-aside{padding:22px 16px;border-right:1px solid var(--line);background:rgba(255,253,248,.92);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;overflow:auto}
-.navBtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;color:#3d556b;padding:12px 13px;border-radius:14px;font-weight:700;position:relative}
-.navBtn svg{width:21px;height:21px;flex:none}
-.navBtn.active{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;box-shadow:0 8px 20px rgba(13,148,136,.3)}
+.layout{display:grid;grid-template-columns:266px 1fr;min-height:100vh}
+aside{padding:22px 16px;border-right:1px solid var(--line);background:#FFFBF2;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.navBtn{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:transparent;color:var(--txt);padding:11px 13px;border-radius:13px;font-weight:650;position:relative;font-size:15.5px}
+.navBtn svg{width:24px;height:24px;flex:none}.navBtn .chev{width:16px;height:16px;margin-left:auto;color:#b9c6c6}.navBtn.active .chev{display:none}.navBtn.active:after{content:"";width:8px;height:8px;border-radius:50%;background:var(--org);margin-left:auto}.navBtn.active{--ic1:#fff;--ic2:var(--org)}
+.navBtn.active{background:var(--teal);color:#fff;box-shadow:0 8px 20px rgba(14,124,123,.28)}
 .navBtn:not(.active):hover{background:#fdf0dc}
 .navBadge{margin-left:auto;background:var(--org);color:#fff;font-size:11px;font-weight:900;border-radius:99px;padding:2px 8px}
 .sideLabel{font-size:11px;letter-spacing:.14em;color:var(--mut);font-weight:800;margin:16px 10px 6px}
-.sideCard{margin-top:18px;background:linear-gradient(155deg,#d9f4ee,#fff0da);border:1px solid var(--line);border-radius:20px;padding:18px}
+.sideCard{margin-top:18px;background:linear-gradient(160deg,var(--tint),#fff3df);border:1px solid #cfe8e4;border-radius:18px;padding:18px;position:relative;overflow:hidden}
 .sideCard p{color:#52687c;font-size:13px;line-height:1.5;margin:6px 0 12px}
 .sideProfile{margin-top:auto;display:flex;align-items:center;gap:11px;padding:14px 8px 4px;border-top:1px solid var(--line);cursor:pointer;background:none;text-align:left;width:100%}
 .sideProfile b{display:block;font-size:14px}.sideProfile span{font-size:12px;color:var(--mut);display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -118,7 +117,7 @@ tr:last-child td{border-bottom:0}
  .bottomNav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(255,253,248,.97);border:1px solid var(--line);border-radius:20px;padding:8px;z-index:40;box-shadow:0 16px 36px rgba(146,100,40,.22)}
  .bottomNav button{background:transparent;color:var(--mut);font-size:10px;font-weight:800;padding:7px 2px;border-radius:13px}
  .bottomNav button svg{width:21px;height:21px;display:block;margin:0 auto 3px}
- .bottomNav button.active{color:#fff;background:var(--teal)}
+ .bottomNav button.active{color:#fff;background:var(--teal);--ic1:#fff;--ic2:var(--org)}
  .formGrid{grid-template-columns:1fr}.feats{grid-template-columns:1fr}
  .profile .meta{display:none}#mobileLogo{display:flex!important}.searchPill,.datePill{display:none}
 }
@@ -146,26 +145,36 @@ tr:last-child td{border-bottom:0}
 <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 2.5h12V21l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 7.5h6M9 11h6"/></symbol>
 <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 22 20H2z"/><path d="M12 10v4.5M12 17.3h.01"/></symbol>
 <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.2 11 3.8 3.8 0 0 0 7 18.5z"/></symbol>
-<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.8-4.8"/></symbol>
-<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 16.5H6c1.2-1.4 2-2.6 2-5V9a4 4 0 0 1 8 0v2.5c0 2.4.8 3.6 2 5z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8" fill="none" stroke="var(--ic1,#0E7C7B)"/><path d="m20.8 20.8-5-5" fill="none" stroke="var(--ic2,#F58220)"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18.5 16.8h-13c1.3-1.5 2.1-2.8 2.1-5.4V8.8a4.4 4.4 0 0 1 8.8 0v2.6c0 2.6.8 3.9 2.1 5.4z" fill="none" stroke="var(--ic1,#0E7C7B)"/><path d="M10 20.2a2.3 2.3 0 0 0 4 0" fill="none" stroke="var(--ic2,#F58220)"/><circle cx="12" cy="3.2" r="1.1" fill="var(--ic2,#F58220)" stroke="none"/></symbol>
 <symbol id="i-bank" viewBox="0 0 24 24"><path d="m3 9 9-5.5L21 9"/><path d="M4.5 9.5v8M9.5 9.5v8M14.5 9.5v8M19.5 9.5v8"/><path d="M3 20.5h18M3 17.5h18"/></symbol>
 <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19.5h16"/></symbol>
 <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h2.5l2-2.5h7L17.5 8H20a1.5 1.5 0 0 1 1.5 1.5V18A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9.5A1.5 1.5 0 0 1 4 8z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.2 12.4 2.6 2.6 5-5.4"/></symbol>
 <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11m0-5.5v-1a1.5 1.5 0 0 1 3 0V11m0-5a1.5 1.5 0 0 1 3 0v6m0-4a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-1.2a7 7 0 0 1-5.6-2.8L4 14.6a1.6 1.6 0 0 1 2.6-1.7L8 14.5"/></symbol>
+<symbol id="i-logo" viewBox="0 0 64 64"><path d="M50 10A28 28 0 1 0 59 38" fill="none" stroke="#0E7C7B" stroke-width="3.4" stroke-linecap="round"/><path d="M59 38a28 28 0 0 1-14 18" fill="none" stroke="#F58220" stroke-width="3.4" stroke-linecap="round"/><circle cx="37" cy="22" r="13" fill="none" stroke="#F58220" stroke-width="3"/><text x="37" y="30" font-size="20" font-family="Arial" font-weight="800" fill="#0E7C7B" text-anchor="middle">₱</text><path d="M8 41c9 6 19.5 7 30.5 1.5l10-5.5c3.4-1.8 6.6 2.6 3.2 5.6-9 8-26.5 10-40 4.8l-5.2-2.4C3.2 43.5 5.2 38.8 8 41z" fill="none" stroke="#0E7C7B" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 49.5c7 3.5 15 4 23 1" fill="none" stroke="#F58220" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2.2" fill="var(--ic1,#0E7C7B)" stroke="var(--ic1,#0E7C7B)"/><rect x="13" y="3" width="8" height="8" rx="2.2" fill="none" stroke="var(--ic1,#0E7C7B)"/><rect x="3" y="13" width="8" height="8" rx="2.2" fill="none" stroke="var(--ic1,#0E7C7B)"/><rect x="13" y="13" width="8" height="8" rx="2.2" fill="none" stroke="var(--ic2,#F58220)"/></symbol>
+<symbol id="i-students" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6" fill="none" stroke="var(--ic1,#0E7C7B)"/><path d="M2.8 20.2c.7-3.7 3-5.7 6.2-5.7s5.5 2 6.2 5.7" fill="none" stroke="var(--ic1,#0E7C7B)"/><circle cx="17.2" cy="9" r="2.9" fill="none" stroke="var(--ic2,#F58220)"/><path d="M16.4 14.7c2.7.2 4.4 2 5 5" fill="none" stroke="var(--ic2,#F58220)"/></symbol>
+<symbol id="i-pautang" viewBox="0 0 24 24"><circle cx="15.5" cy="7.5" r="5" fill="none" stroke="var(--ic2,#F58220)"/><text x="15.5" y="10.6" font-size="7.5" font-family="Arial" font-weight="800" fill="var(--ic1,#0E7C7B)" text-anchor="middle" stroke="none">₱</text><path d="M2.8 16.8c4.2 2.7 8.8 3.2 13.7.8l4-2.1c1.5-.8 2.9 1.1 1.4 2.4-4 3.5-11.7 4.4-17.6 2.1l-2.3-1c-1.4-.6-.6-2.7.8-2.2z" fill="none" stroke="var(--ic1,#0E7C7B)"/><path d="M4.5 20c3.2 1.5 6.8 1.8 10.4.5" fill="none" stroke="var(--ic1,#0E7C7B)"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11" fill="none" stroke="var(--ic1,#0E7C7B)"/><rect x="3" y="7" width="18" height="13" rx="2.8" fill="none" stroke="var(--ic1,#0E7C7B)"/><path d="M15.5 12.5h5.5v4h-5.5a2 2 0 0 1 0-4z" fill="none" stroke="var(--ic1,#0E7C7B)"/><circle cx="16.8" cy="14.5" r="1" fill="var(--ic2,#F58220)" stroke="none"/><path d="M7 5v2" stroke="var(--ic2,#F58220)"/></symbol>
+<symbol id="i-reports" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="var(--ic1,#0E7C7B)"/><path d="M14 3v4h4" fill="none" stroke="var(--ic1,#0E7C7B)"/><path d="M9.5 17v-4M12.5 17V9.5M15.5 17v-6" fill="none" stroke="var(--ic2,#F58220)"/></symbol>
+<symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="7.8" r="4" fill="none" stroke="var(--ic1,#0E7C7B)"/><path d="M4.5 20.5c.8-4 3.7-6.2 7.5-6.2" fill="none" stroke="var(--ic1,#0E7C7B)"/><path d="M12 14.3c3.8 0 6.7 2.2 7.5 6.2" fill="none" stroke="var(--ic2,#F58220)"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 2.8l1.2 2.7 2.9-.7 1 2.8 2.9.8-.7 2.9 2.2 2-2.2 2 .7 2.9-2.9.8-1 2.8-2.9-.7L12 21.2l-1.2-2.1-2.9.7-1-2.8-2.9-.8.7-2.9-2.2-2 2.2-2L4 6.4l2.9-.8 1-2.8 2.9.7z" fill="none" stroke="var(--ic1,#0E7C7B)"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="var(--ic2,#F58220)"/></symbol>
+<symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="var(--ic2,#F58220)"/><path d="M4 14v5.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V14" fill="none" stroke="var(--ic1,#0E7C7B)"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor"/></symbol>
 </defs></svg>
 
 
 <section id="login">
  <div class="loginCard">
   <div class="loginHero">
-   <div class="logo"><div class="logoMark">₱</div><div>LoanPal <span>PH</span><small>Pautang for Students</small></div></div>
+   <div class="logo"><svg class="logoMark" aria-hidden="true"><use href="#i-logo"/></svg><div>LoanPal <span>PH</span><small>Student Pautang Lending</small></div></div>
    <h1>Kumusta! Pautang, bayad, ug records — <em>usa ra ka lugar.</em></h1>
    <p>Student registration + lending database para sa school, tindahan, ug small lending. Track who borrowed, pila ang balance, kanus-a due, ug kinsa ang overdue.</p>
    <div class="feats">
-    <div class="feat"><b><svg class="ic" aria-hidden="true"><use href="#i-grad"/></svg>Student Registration</b><span>ID, course, year/section, contact — searchable database.</span></div>
-    <div class="feat"><b><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg>Pautang Loans</b><span>Amount, interest, due date, purpose, auto balance.</span></div>
-    <div class="feat"><b><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg>Payments</b><span>Partial or full bayad, history kada loan.</span></div>
+    <div class="feat"><b><svg class="ic" aria-hidden="true"><use href="#i-students"/></svg>Student Registration</b><span>ID, course, year/section, contact — searchable database.</span></div>
+    <div class="feat"><b><svg class="ic" aria-hidden="true"><use href="#i-pautang"/></svg>Pautang Loans</b><span>Amount, interest, due date, purpose, auto balance.</span></div>
+    <div class="feat"><b><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg>Payments</b><span>Partial or full bayad, history kada loan.</span></div>
     <div class="feat"><b><svg class="ic org" aria-hidden="true"><use href="#i-alert"/></svg>Overdue Alerts</b><span>Makita dayon kinsa lapas na sa due date.</span></div>
    </div>
   </div>
@@ -180,7 +189,7 @@ tr:last-child td{border-bottom:0}
     <div class="hint"><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg> <b>Shared database na ni (Firebase)</b> — usa ra ka database tanan phone. Walay account? Tap <b>Register</b> — EVSU email ra (@evsu.edu.ph) ang dawaton.</div>
    </form>
    <form id="registerForm" style="display:none;flex-direction:column;gap:13px">
-    <div><h2>Create account <svg class="ic teal" aria-hidden="true"><use href="#i-grad"/></svg></h2><p class="sub">Register gamit imong <b>EVSU email</b>. Ma-apil pud ka sa Student Registration database.</p></div>
+    <div><h2>Create account <svg class="ic teal" aria-hidden="true"><use href="#i-students"/></svg></h2><p class="sub">Register gamit imong <b>EVSU email</b>. Ma-apil pud ka sa Student Registration database.</p></div>
     <div class="err" id="regErr"></div>
     <div><label>Full name *</label><input name="name" required placeholder="e.g. Juan Dela Cruz" autocomplete="name"></div>
     <div><label>EVSU Email *</label><input name="email" type="email" required placeholder="firstname.lastname@evsu.edu.ph" autocomplete="username"></div>
@@ -201,18 +210,22 @@ tr:last-child td{border-bottom:0}
 
 <section id="app"><div class="layout">
  <aside>
-  <div class="logo" style="margin:2px 4px 22px"><div class="logoMark">₱</div><div>LoanPal <span>PH</span><small>Pautang for Students</small></div></div>
+  <div class="logo" style="margin:2px 4px 22px"><svg class="logoMark" aria-hidden="true"><use href="#i-logo"/></svg><div>LoanPal <span>PH</span><small>Student Pautang</small></div></div>
   <div id="sideNav"></div>
   <div class="sideLabel">GENERAL</div>
-  <button class="navBtn" data-view="profile" onclick="showView('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>Profile</button>
-  <button class="navBtn" onclick="showView('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>Settings</button>
-  <div class="sideCard"><b>Need funds for school?</b><p>LoanPal helps students lend responsibly. Registered + org fee paid ra ang pwede manghulam.</p>
-  <button class="btn orange sm" style="width:100%" onclick="openModal('loanModal')">+ New Pautang</button></div>
+  <button class="navBtn" data-view="profile" onclick="showView('profile')"><svg class="ic" aria-hidden="true"><use href="#i-profile"/></svg>Profile<svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+  <button class="navBtn" onclick="showView('profile')"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Settings<svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+  <button class="navBtn" onclick="showView('reports')"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>Notifications<span class="navBadge" id="sideNotifBadge">0</span></button>
+  <button class="navBtn" onclick="showView('students');setTimeout(()=>document.querySelector('#studentSearch').focus(),80)"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Search</button>
+  <div style="border-top:1px solid var(--line);margin:10px 4px"></div>
+  <button class="navBtn" onclick="showView('reports')"><svg class="ic" aria-hidden="true"><use href="#i-export"/></svg>Export</button>
+  <div class="sideCard"><svg class="ic lg" aria-hidden="true"><use href="#i-pautang"/></svg><b style="display:block;margin-top:8px">Need funds for school?</b><p>Apply for Pautang in minutes.</p>
+  <button class="btn sm" style="width:100%" onclick="openModal('loanModal')">Apply Now →</button></div>
   <button class="sideProfile" onclick="showView('profile')"><div class="avatar" id="sideAvatar">A</div><div style="flex:1;min-width:0"><b id="sideName">Admin</b><span id="sideRole">Org Admin</span></div><span style="color:var(--mut)">•••</span></button>
  </aside>
  <main>
   <header class="top">
-   <div><div class="logo" id="mobileLogo" style="display:none;margin-bottom:10px;font-size:20px"><div class="logoMark" style="width:38px;height:38px;font-size:22px">₱</div><div>LoanPal <span>PH</span><small>Pautang for Students</small></div></div><h2 id="pageTitle">Dashboard</h2><p id="pageSub">Overview sa students, pautang, ug collections.</p></div>
+   <div><div class="logo" id="mobileLogo" style="display:none;margin-bottom:10px;font-size:20px"><svg class="logoMark" style="width:44px;height:44px" aria-hidden="true"><use href="#i-logo"/></svg><div>LoanPal <span>PH</span><small>Student Pautang</small></div></div><h2 id="pageTitle">Dashboard</h2><p id="pageSub">Overview sa students, pautang, ug collections.</p></div>
    <div class="row">
     <div class="searchPill"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="globalSearch" placeholder="Search student, loan ID, or payment..."></div>
     <div class="datePill" id="datePill"></div>
@@ -237,7 +250,7 @@ tr:last-child td{border-bottom:0}
   </div>
 
   <div class="view" id="view-students">
-   <div class="card"><div class="row"><div><h3><svg class="ic" aria-hidden="true"><use href="#i-grad"/></svg>Student Registration</h3><p class="sub">Registered students database. Search by name, ID, course or section.</p></div><div class="spacer"></div>
+   <div class="card"><div class="row"><div><h3><svg class="ic" aria-hidden="true"><use href="#i-students"/></svg>Student Registration</h3><p class="sub">Registered students database. Search by name, ID, course or section.</p></div><div class="spacer"></div>
    <button class="btn ghost sm" onclick="exportCSV('students')">Export CSV</button>
    <button class="btn sm" onclick="openModal('studentModal')">+ Register Student</button></div>
    <div class="toolbar"><input id="studentSearch" placeholder="Search student, ID, course..."><select id="courseFilter"><option value="">All courses</option></select></div>
@@ -245,7 +258,7 @@ tr:last-child td{border-bottom:0}
   </div>
 
   <div class="view" id="view-loans">
-   <div class="card"><div class="row"><div><h3><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg>Pautang Loans</h3><p class="sub">All loans — amount, interest, paid, balance, due date and status.</p></div><div class="spacer"></div>
+   <div class="card"><div class="row"><div><h3><svg class="ic" aria-hidden="true"><use href="#i-pautang"/></svg>Pautang Loans</h3><p class="sub">All loans — amount, interest, paid, balance, due date and status.</p></div><div class="spacer"></div>
    <button class="btn ghost sm" onclick="exportCSV('loans')">Export CSV</button>
    <button class="btn sm" onclick="openModal('loanModal')">+ New Pautang</button></div>
    <div class="toolbar"><input id="loanSearch" placeholder="Search student or purpose...">
@@ -254,7 +267,7 @@ tr:last-child td{border-bottom:0}
   </div>
 
   <div class="view" id="view-payments">
-   <div class="card"><div class="row"><div><h3><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg>Payment History</h3><p class="sub">Every bayad recorded, newest first.</p></div><div class="spacer"></div>
+   <div class="card"><div class="row"><div><h3><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg>Payment History</h3><p class="sub">Every bayad recorded, newest first.</p></div><div class="spacer"></div>
    <button class="btn sm" onclick="openModal('payModal')">+ Record Payment</button></div>
    <div class="toolbar"><input id="paySearch" placeholder="Search student or method..."></div>
    <div class="tableWrap"><table><thead><tr><th>Date</th><th>Student</th><th>Loan</th><th>Method</th><th>Amount</th><th>Note</th></tr></thead><tbody id="payRows"></tbody></table></div></div>
@@ -273,9 +286,9 @@ tr:last-child td{border-bottom:0}
     <div class="card" style="margin-bottom:14px"><h3><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>Notifications</h3><p class="sub">Loan, payment and fund activity, newest first.</p><div id="notifRows"></div></div>
     <div class="card"><h3>Data Tools</h3><p class="sub">Export records or reset the shared demo data for everyone.</p>
      <div style="display:grid;gap:10px">
-      <button class="btn ghost" onclick="exportCSV('students')"><svg class="ic sm" aria-hidden="true"><use href="#i-download"/></svg>Export Students CSV</button>
-      <button class="btn ghost" onclick="exportCSV('loans')"><svg class="ic sm" aria-hidden="true"><use href="#i-download"/></svg>Export Loans CSV</button>
-      <button class="btn ghost" onclick="exportCSV('payments')"><svg class="ic sm" aria-hidden="true"><use href="#i-download"/></svg>Export Payments CSV</button>
+      <button class="btn ghost" onclick="exportCSV('students')"><svg class="ic sm" aria-hidden="true"><use href="#i-export"/></svg>Export Students CSV</button>
+      <button class="btn ghost" onclick="exportCSV('loans')"><svg class="ic sm" aria-hidden="true"><use href="#i-export"/></svg>Export Loans CSV</button>
+      <button class="btn ghost" onclick="exportCSV('payments')"><svg class="ic sm" aria-hidden="true"><use href="#i-export"/></svg>Export Payments CSV</button>
       <button class="btn red" onclick="resetDemo()">Reset Shared Demo Data</button>
      </div>
      <p class="sub" style="margin-top:16px"><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg> Shared Firebase database: students, pautang, payments, fund ug notifications sync sa tanan naka-login nga EVSU accounts.</p>
@@ -324,7 +337,7 @@ tr:last-child td{border-bottom:0}
 
 <!-- Student modal -->
 <div class="modalBg" id="studentModal"><div class="modal">
- <h3><svg class="ic" aria-hidden="true"><use href="#i-grad"/></svg>Register Student</h3><p class="sub">Add a student to the database before giving pautang.</p>
+ <h3><svg class="ic" aria-hidden="true"><use href="#i-students"/></svg>Register Student</h3><p class="sub">Add a student to the database before giving pautang.</p>
  <form id="studentForm"><div class="formGrid">
   <div class="full"><label>Full name *</label><input name="name" required placeholder="e.g. Juan Dela Cruz"></div>
   <div><label>Student ID *</label><input name="sid" required placeholder="e.g. 2026-00123"></div>
@@ -341,7 +354,7 @@ tr:last-child td{border-bottom:0}
 
 <!-- Loan modal -->
 <div class="modalBg" id="loanModal"><div class="modal">
- <h3><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg>New Pautang</h3><p class="sub">Eligibility check (pareha sa DATABASE video): registered student + org fee PAID + amount dili molapas sa available fund. Total = amount + interest.</p>
+ <h3><svg class="ic" aria-hidden="true"><use href="#i-pautang"/></svg>New Pautang</h3><p class="sub">Eligibility check (pareha sa DATABASE video): registered student + org fee PAID + amount dili molapas sa available fund. Total = amount + interest.</p>
  <form id="loanForm"><div class="formGrid">
   <div class="full"><label>Student *</label><select name="studentId" id="loanStudent" required></select></div>
   <div><label>Amount ₱ *</label><input name="amount" type="number" min="1" step="0.01" required placeholder="1000"></div>
@@ -356,7 +369,7 @@ tr:last-child td{border-bottom:0}
 
 <!-- Payment modal -->
 <div class="modalBg" id="payModal"><div class="modal">
- <h3><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg>Record Payment</h3><p class="sub">Partial or full bayad. If balance reaches ₱0, loan becomes Paid.</p>
+ <h3><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg>Record Payment</h3><p class="sub">Partial or full bayad. If balance reaches ₱0, loan becomes Paid.</p>
  <form id="payForm"><div class="formGrid">
   <div class="full"><label>Loan (unpaid only) *</label><select name="loanId" id="payLoan" required></select></div>
   <div><label>Amount paid ₱ *</label><input name="amount" type="number" min="1" step="0.01" required placeholder="500"></div>
@@ -435,16 +448,11 @@ const loanStatus=l=>loanBal(l)<=0.005?'Paid':(l.due<today()?'Overdue':'Active');
 const initials=n=>n.split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
 const pill=s=>`<span class="pill ${s==='Paid'?'green':s==='Overdue'?'red':'amber'}">${s}</span>`;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
-const ICONS={
- dashboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
- students:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>',
- loans:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/></svg>',
- payments:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z"/><path d="M9 7h6M9 11h6"/></svg>',
- reports:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>'};
-const VIEWS=[['dashboard','Dashboard','Overview sa students, pautang, ug collections.'],['students','Students','Student registration database.'],['loans','Pautang','Loans, balances, due dates and status.'],['payments','Payments','Bayad history and recording.'],['reports','Reports','Totals, top borrowers and export tools.'],['profile','My Profile','Your EVSU account, photo and pautang.']];
-ICONS.profile='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>';
-$('#sideNav').innerHTML=VIEWS.slice(0,5).map(([v,t])=>`<button class="navBtn ${v==='dashboard'?'active':''}" data-view="${v}" onclick="showView('${v}')">${ICONS[v]}${t}</button>`).join('');
-$('#bottomNav').innerHTML=VIEWS.map(([v,t])=>`<button class="${v==='dashboard'?'active':''}" data-view="${v}" onclick="showView('${v}')">${ICONS[v]}${t}</button>`).join('');
+const ICONS={dashboard:'i-dashboard',students:'i-students',loans:'i-pautang',payments:'i-wallet',reports:'i-reports',profile:'i-profile'};
+const navIcon=v=>`<svg class="ic" aria-hidden="true"><use href="#${ICONS[v]}"/></svg>`;
+const VIEWS=[['dashboard','Dashboard','Overview sa students, pautang, ug collections.'],['students','Students','Student registration database.'],['loans','Pautang Loans','Loans, balances, due dates and status.'],['payments','Payments','Bayad history and recording.'],['reports','Reports','Totals, top borrowers and export tools.'],['profile','My Profile','Your EVSU account, photo and pautang.']];
+$('#sideNav').innerHTML=VIEWS.slice(0,5).map(([v,t])=>`<button class="navBtn ${v==='dashboard'?'active':''}" data-view="${v}" onclick="showView('${v}')">${navIcon(v)}${t}<svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></button>`).join('');
+$('#bottomNav').innerHTML=VIEWS.map(([v,t])=>`<button class="${v==='dashboard'?'active':''}" data-view="${v}" onclick="showView('${v}')">${navIcon(v)}${t.replace('Pautang Loans','Pautang').replace('My Profile','Profile')}</button>`).join('');
 function showView(v){$$('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));
  $$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
  const f=VIEWS.find(x=>x[0]===v);if(v==='dashboard'&&currentUser){$('#pageTitle').innerHTML='Kumusta, '+esc(currentUser.name.split(' ')[0])+'!';$('#pageSub').textContent="Here's what's happening with your pautang today."}else{$('#pageTitle').textContent=f[1];$('#pageSub').textContent=f[2]}if(v==='profile')renderProfile();window.scrollTo({top:0,behavior:'smooth'})}
@@ -460,16 +468,16 @@ function fillSelects(){
  $('#courseFilter').innerHTML='<option value="">All courses</option>'+courses.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
 }
 function render(){
- save();fillSelects();$('#datePill').textContent=new Date().toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric',year:'numeric'});$('#bellDot').style.display=DB.notifications.length?'block':'none';
+ save();fillSelects();$('#datePill').textContent=new Date().toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric',year:'numeric'});$('#bellDot').style.display=DB.notifications.length?'block':'none';const nb=$('#sideNotifBadge');if(nb){nb.textContent=DB.notifications.length;nb.style.display=DB.notifications.length?'':'none'}
  const totalLoan=DB.loans.reduce((a,l)=>a+loanTotal(l),0), collected=DB.payments.reduce((a,p)=>a+ +p.amount,0);
  const outstanding=DB.loans.reduce((a,l)=>a+loanBal(l),0);
  const overdue=DB.loans.filter(l=>loanStatus(l)==='Overdue');
  const overdueAmt=overdue.reduce((a,l)=>a+loanBal(l),0);
  const rate=totalLoan?Math.min(100,collected/totalLoan*100):0;
  $('#stats').innerHTML=`
-  <div class="card stat"><small><svg class="ic" aria-hidden="true"><use href="#i-grad"/></svg>Registered Students</small><div class="num">${DB.students.length}</div><p>${[...new Set(DB.students.map(s=>s.course))].length} courses</p></div>
-  <div class="card stat"><small><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg>Total Pautang</small><div class="num">${peso(totalLoan)}</div><p>${DB.loans.length} loans (with interest)</p></div>
-  <div class="card stat"><small><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg>Collected</small><div class="num up">${peso(collected)}</div><p>${rate.toFixed(1)}% collection rate</p></div>
+  <div class="card stat"><small><svg class="ic" aria-hidden="true"><use href="#i-students"/></svg>Registered Students</small><div class="num">${DB.students.length}</div><p>${[...new Set(DB.students.map(s=>s.course))].length} courses</p></div>
+  <div class="card stat"><small><svg class="ic" aria-hidden="true"><use href="#i-pautang"/></svg>Total Pautang</small><div class="num">${peso(totalLoan)}</div><p>${DB.loans.length} loans (with interest)</p></div>
+  <div class="card stat"><small><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg>Collected</small><div class="num up">${peso(collected)}</div><p>${rate.toFixed(1)}% collection rate</p></div>
   <div class="card stat"><small><svg class="ic org" aria-hidden="true"><use href="#i-alert"/></svg>Outstanding</small><div class="num ${overdue.length?'down':''}">${peso(outstanding)}</div><p class="${overdue.length?'down':''}">${overdue.length} overdue • ${peso(overdueAmt)}</p></div>
   <div class="card stat"><small><svg class="ic" aria-hidden="true"><use href="#i-bank"/></svg>Available Fund</small><div class="num up">${peso(availableFund())}</div><p>Fees ${peso(collectedFees())} + funds ${peso(otherFunds())} − lent ${peso(principalLent())} + payments ${peso(paymentsIn())}</p></div>`;
  const recent=[...DB.loans].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
