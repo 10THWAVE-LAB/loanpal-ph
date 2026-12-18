@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LoanPal PH — Pautang & Student Registration System</title>
+<meta name="description" content="LoanPal PH — student registration, pautang loans, payments and overdue tracking.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2310b981'/%3E%3Cstop offset='1' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Ctext x='50' y='70' font-size='58' font-family='Arial' font-weight='900' fill='white' text-anchor='middle'%3E%E2%82%B1%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#06121f;--panel:rgba(13,32,52,.82);--panel2:rgba(18,42,68,.9);--line:rgba(125,211,252,.16);--txt:#f1f7fd;--mut:#94a9bd;--grn:#10b981;--grn2:#34d399;--sky:#0ea5e9;--red:#fb7185;--amb:#fbbf24;--vio:#8b5cf6}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(900px 500px at 85% -10%,rgba(14,165,233,.35),transparent 60%),radial-gradient(800px 500px at -10% 110%,rgba(16,185,129,.28),transparent 60%),linear-gradient(160deg,#04101d,#071a2c 55%,#052018);color:var(--txt);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+input,select,textarea{background:rgba(4,18,32,.75);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--grn2)}
+label{font-size:12px;color:var(--mut);display:block;margin:0 0 6px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.logo{display:flex;align-items:center;gap:11px;font-weight:900;font-size:23px;letter-spacing:-.02em;white-space:nowrap}
+.logoMark{width:44px;height:44px;flex:none;border-radius:13px;background:linear-gradient(135deg,var(--grn),var(--sky));display:grid;place-items:center;font-size:26px;color:#fff;box-shadow:0 8px 24px rgba(16,185,129,.4)}
+.logo span{color:var(--grn2)} .logo small{display:block;font-size:10px;letter-spacing:.18em;color:var(--mut);font-weight:800}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:22px}
+.loginCard{width:min(980px,100%);display:grid;grid-template-columns:1.15fr .85fr;background:var(--panel);border:1px solid var(--line);border-radius:26px;overflow:hidden;backdrop-filter:blur(16px);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.loginHero{padding:44px;background:linear-gradient(150deg,rgba(16,185,129,.22),rgba(14,165,233,.12)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M0 90 Q30 50 60 75 T120 55' fill='none' stroke='%2310b981' stroke-opacity='.25' stroke-width='3'/%3E%3C/svg%3E")}
+.loginHero h1{font-size:clamp(34px,5vw,54px);line-height:1.02;margin:26px 0 14px}
+.loginHero h1 em{color:var(--grn2);font-style:normal}
+.loginHero p{color:#c4d6e6;line-height:1.6;max-width:480px}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
+.feat{background:rgba(4,18,32,.55);border:1px solid var(--line);border-radius:16px;padding:15px}
+.feat b{display:block;margin-bottom:4px}.feat span{color:var(--mut);font-size:13px;line-height:1.45}
+.loginForm{padding:44px 38px;display:flex;flex-direction:column;justify-content:center;gap:15px}
+.loginForm h2{font-size:26px}.loginForm .sub{color:var(--mut);font-size:14px;line-height:1.5}
+.btn{background:linear-gradient(135deg,var(--grn),#059669);color:#fff;font-weight:800;border-radius:13px;padding:13px 18px;box-shadow:0 10px 24px rgba(16,185,129,.3)}
+.btn:hover{filter:brightness(1.08)} .btn.sky{background:linear-gradient(135deg,var(--sky),#2563eb);box-shadow:0 10px 24px rgba(14,165,233,.3)}
+.btn.ghost{background:rgba(125,211,252,.08);border:1px solid var(--line);box-shadow:none;color:var(--txt)}
+.btn.red{background:linear-gradient(135deg,#f43f5e,#be123c);box-shadow:none}
+.btn.sm{padding:8px 12px;border-radius:10px;font-size:13px}
+.hint{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#fde68a;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.5}
+/* app */
+#app{display:none;min-height:100vh}
+.layout{display:grid;grid-template-columns:238px 1fr;min-height:100vh}
+aside{padding:22px 16px;border-right:1px solid var(--line);background:rgba(4,16,28,.72);backdrop-filter:blur(14px);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.navBtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;color:#c4d6e6;padding:12px 13px;border-radius:13px;font-weight:700}
+.navBtn svg{width:21px;height:21px;flex:none}
+.navBtn.active{background:linear-gradient(135deg,rgba(16,185,129,.28),rgba(14,165,233,.18));color:#fff;border:1px solid rgba(52,211,153,.35)}
+.navBtn:hover{background:rgba(125,211,252,.08)}
+.sideCard{margin-top:auto;background:linear-gradient(150deg,rgba(16,185,129,.22),rgba(14,165,233,.12));border:1px solid var(--line);border-radius:18px;padding:16px}
+.sideCard p{color:var(--mut);font-size:13px;line-height:1.5;margin:6px 0 12px}
+main{padding:22px 26px 40px;min-width:0}
+header.top{display:flex;align-items:center;gap:14px;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap}
+header.top h2{font-size:27px;letter-spacing:-.02em} header.top p{color:var(--mut);font-size:14px;margin-top:3px}
+.profile{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);padding:8px 10px 8px 8px;border-radius:16px}
+.avatar{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--vio),var(--sky));display:grid;place-items:center;font-weight:900}
+.profile b{display:block;font-size:14px}.profile span{font-size:12px;color:var(--grn2)}
+.view{display:none}.view.active{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:19px;backdrop-filter:blur(14px);box-shadow:0 16px 40px rgba(0,0,0,.25)}
+.stat small{color:var(--mut);font-weight:800;letter-spacing:.09em;text-transform:uppercase;font-size:11px}
+.stat .num{font-size:31px;font-weight:900;margin:8px 0 4px;letter-spacing:-.03em}
+.stat p{color:var(--mut);font-size:13px}.up{color:var(--grn2)!important}.down{color:var(--red)!important}.warn{color:var(--amb)!important}
+.grid2{display:grid;grid-template-columns:1.55fr .95fr;gap:14px}
+.card h3{font-size:17px;margin-bottom:4px}.card .sub{color:var(--mut);font-size:13px;margin-bottom:15px;line-height:1.5}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spacer{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mut);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:10px 8px;border-bottom:1px solid var(--line)}
+td{padding:12px 8px;border-bottom:1px solid rgba(125,211,252,.08);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-flex;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.pill.green{background:rgba(16,185,129,.16);color:#6ee7b7}.pill.red{background:rgba(244,63,94,.16);color:#fda4af}
+.pill.amber{background:rgba(251,191,36,.16);color:#fcd34d}.pill.sky{background:rgba(14,165,233,.16);color:#7dd3fc}
+.who{display:flex;align-items:center;gap:10px}.who .avatar{width:36px;height:36px;font-size:13px;border-radius:11px}
+.who b{display:block}.who span{color:var(--mut);font-size:12px}
+.bar{height:8px;background:rgba(125,211,252,.12);border-radius:99px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--grn),var(--sky));border-radius:99px}
+.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.toolbar input,.toolbar select{width:auto;flex:1;min-width:160px}
+.donut{width:170px;height:170px;border-radius:50%;margin:8px auto;display:grid;place-items:center}
+.donut>div{width:112px;height:112px;border-radius:50%;background:#0a1e33;display:grid;place-items:center;text-align:center;padding:10px}
+.donut b{font-size:23px;display:block}.donut span{color:var(--mut);font-size:11px}
+.legend{display:grid;gap:8px;font-size:13px;color:#c4d6e6}.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:8px}
+.alertItem{display:flex;gap:12px;padding:13px;border:1px solid var(--line);border-radius:15px;margin-bottom:10px;background:rgba(4,18,32,.45)}
+.alertItem p{color:var(--mut);font-size:13px;line-height:1.45}
+.empty{text-align:center;color:var(--mut);padding:34px 14px;line-height:1.6}
+.modalBg{display:none;position:fixed;inset:0;background:rgba(2,8,16,.72);backdrop-filter:blur(6px);z-index:50;place-items:center;padding:16px}
+.modalBg.open{display:grid}
+.modal{width:min(560px,100%);max-height:92vh;overflow:auto;background:#0a2036;border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.modal h3{font-size:21px;margin-bottom:4px}.modal .sub{color:var(--mut);font-size:13px;margin-bottom:18px;line-height:1.5}
+.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.formGrid .full{grid-column:1/-1}
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:#062e22;border:1px solid rgba(52,211,153,.5);color:#d1fae5;padding:13px 18px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.bottomNav{display:none}
+@media(max-width:980px){.stats{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.loginCard{grid-template-columns:1fr}.loginHero{padding:30px}.loginForm{padding:30px}}
+@media(max-width:760px){
+ .layout{grid-template-columns:1fr}aside{display:none}main{padding:16px 14px 104px;padding-top:calc(16px + env(safe-area-inset-top))}
+ header.top h2{font-size:23px}.stats{gap:10px}.stat .num{font-size:24px}.card{padding:16px;border-radius:18px}
+ .tableWrap{overflow-x:auto}table{min-width:620px}
+ .bottomNav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(6,24,40,.94);border:1px solid var(--line);border-radius:20px;padding:8px;z-index:40;backdrop-filter:blur(16px)}
+ .bottomNav button{background:transparent;color:var(--mut);font-size:10px;font-weight:800;padding:7px 2px;border-radius:13px}
+ .bottomNav button svg{width:21px;height:21px;display:block;margin:0 auto 3px}
+ .bottomNav button.active{color:#fff;background:rgba(16,185,129,.22)}
+ .formGrid{grid-template-columns:1fr}.feats{grid-template-columns:1fr}
+ .profile .meta{display:none}#mobileLogo{display:flex!important}
+}
+</style></head><body>
+
+<section id="login">
+ <div class="loginCard">
+  <div class="loginHero">
+   <div class="logo"><div class="logoMark">₱</div><div>Loan<span>Pal</span> PH<small>PAUTANG SYSTEM</small></div></div>
+   <h1>Pautang, bayad, ug records — <em>usa ra ka lugar.</em></h1>
+   <p>Student registration + lending database para sa school, tindahan, ug small lending. Track who borrowed, pila ang balance, kanus-a due, ug kinsa ang overdue.</p>
+   <div class="feats">
+    <div class="feat"><b>🎓 Student Registration</b><span>ID, course, year/section, contact — searchable database.</span></div>
+    <div class="feat"><b>💸 Pautang Loans</b><span>Amount, interest, due date, purpose, auto balance.</span></div>
+    <div class="feat"><b>🧾 Payments</b><span>Partial or full bayad, history kada loan.</span></div>
+    <div class="feat"><b>⚠️ Overdue Alerts</b><span>Makita dayon kinsa lapas na sa due date.</span></div>
+   </div>
+  </div>
+  <form class="loginForm" id="loginForm">
+   <div><h2>Welcome back 👋</h2><p class="sub">Login as admin to manage students, pautang, and payments.</p></div>
+   <div><label>Username</label><input id="liUser" value="admin" autocomplete="username"></div>
+   <div><label>Password</label><input id="liPass" type="password" value="admin123" autocomplete="current-password"></div>
+   <button class="btn" type="submit">Login to LoanPal PH →</button>
+   <button class="btn ghost" type="button" id="demoBtn">Open Demo Dashboard</button>
+   <div class="hint">Demo login: <b>admin / admin123</b><br>Data is saved on this device (localStorage). Demo students/loans included — pwede nimo i-delete or i-reset.</div>
+  </form>
+ </div>
+</section>
+
+<section id="app"><div class="layout">
+ <aside>
+  <div class="logo" style="margin:2px 4px 22px"><div class="logoMark">₱</div><div>Loan<span>Pal</span> PH<small>PAUTANG SYSTEM</small></div></div>
+  <div id="sideNav"></div>
+  <div class="sideCard"><b>💡 Quick tip</b><p>Add student first, then create pautang. Payments auto-update the balance and status.</p>
+  <button class="btn sm" style="width:100%" onclick="openModal('loanModal')">+ New Pautang</button></div>
+ </aside>
+ <main>
+  <header class="top">
+   <div><div class="logo" id="mobileLogo" style="display:none;margin-bottom:10px;font-size:20px"><div class="logoMark" style="width:38px;height:38px;font-size:22px">₱</div><div>Loan<span>Pal</span> PH<small>PAUTANG SYSTEM</small></div></div><h2 id="pageTitle">Dashboard</h2><p id="pageSub">Overview sa students, pautang, ug collections.</p></div>
+   <div class="row">
+    <button class="btn sky sm" onclick="openModal('studentModal')">+ Student</button>
+    <button class="btn sm" onclick="openModal('loanModal')">+ Pautang</button>
+    <div class="profile"><div class="avatar">A</div><div class="meta"><b>Admin</b><span>● Online</span></div>
+    <button class="btn ghost sm" onclick="logout()">Logout</button></div>
+   </div>
+  </header>
+
+  <div class="view active" id="view-dashboard">
+   <div class="stats" id="stats"></div>
+   <div class="grid2">
+    <div class="card"><div class="row"><div><h3>Recent Pautang</h3><p class="sub">Latest loans and their balance status.</p></div><div class="spacer"></div>
+    <button class="btn ghost sm" onclick="showView('loans')">View all</button></div>
+    <div class="tableWrap"><table><thead><tr><th>Student</th><th>Amount</th><th>Balance</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody id="recentLoans"></tbody></table></div></div>
+    <div>
+     <div class="card" style="margin-bottom:14px"><h3>Collection Rate</h3><p class="sub">Collected vs total pautang (with interest).</p><div id="donut"></div><div class="legend" id="legend"></div></div>
+     <div class="card"><h3>⚠️ Due / Overdue Alerts</h3><p class="sub">Unpaid loans due soon or already overdue.</p><div id="alerts"></div></div>
+    </div>
+   </div>
+  </div>
+
+  <div class="view" id="view-students">
+   <div class="card"><div class="row"><div><h3>🎓 Student Registration</h3><p class="sub">Registered students database. Search by name, ID, course or section.</p></div><div class="spacer"></div>
+   <button class="btn ghost sm" onclick="exportCSV('students')">Export CSV</button>
+   <button class="btn sm" onclick="openModal('studentModal')">+ Register Student</button></div>
+   <div class="toolbar"><input id="studentSearch" placeholder="🔍 Search student, ID, course..."><select id="courseFilter"><option value="">All courses</option></select></div>
+   <div class="tableWrap"><table><thead><tr><th>Student</th><th>Student ID</th><th>Course</th><th>Contact</th><th>Active Balance</th><th>Loans</th><th>Actions</th></tr></thead><tbody id="studentRows"></tbody></table></div></div>
+  </div>
+
+  <div class="view" id="view-loans">
+   <div class="card"><div class="row"><div><h3>💸 Pautang Loans</h3><p class="sub">All loans — amount, interest, paid, balance, due date and status.</p></div><div class="spacer"></div>
+   <button class="btn ghost sm" onclick="exportCSV('loans')">Export CSV</button>
+   <button class="btn sm" onclick="openModal('loanModal')">+ New Pautang</button></div>
+   <div class="toolbar"><input id="loanSearch" placeholder="🔍 Search student or purpose...">
+   <select id="statusFilter"><option value="">All status</option><option>Active</option><option>Overdue</option><option>Paid</option></select></div>
+   <div class="tableWrap"><table><thead><tr><th>Student</th><th>Purpose</th><th>Total</th><th>Paid</th><th>Balance</th><th>Progress</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead><tbody id="loanRows"></tbody></table></div></div>
+  </div>
+
+  <div class="view" id="view-payments">
+   <div class="card"><div class="row"><div><h3>🧾 Payment History</h3><p class="sub">Every bayad recorded, newest first.</p></div><div class="spacer"></div>
+   <button class="btn sm" onclick="openModal('payModal')">+ Record Payment</button></div>
+   <div class="toolbar"><input id="paySearch" placeholder="🔍 Search student or method..."></div>
+   <div class="tableWrap"><table><thead><tr><th>Date</th><th>Student</th><th>Loan</th><th>Method</th><th>Amount</th><th>Note</th></tr></thead><tbody id="payRows"></tbody></table></div></div>
+  </div>
+
+  <div class="view" id="view-reports">
+   <div class="stats" id="reportStats"></div>
+   <div class="grid2">
+    <div class="card"><h3>Top Borrowers (Balance)</h3><p class="sub">Students with the highest unpaid balance.</p><div id="topBorrowers"></div></div>
+    <div class="card"><h3>Data Tools</h3><p class="sub">Export records or reset the demo data on this device.</p>
+     <div style="display:grid;gap:10px">
+      <button class="btn ghost" onclick="exportCSV('students')">⬇ Export Students CSV</button>
+      <button class="btn ghost" onclick="exportCSV('loans')">⬇ Export Loans CSV</button>
+      <button class="btn ghost" onclick="exportCSV('payments')">⬇ Export Payments CSV</button>
+      <button class="btn red" onclick="resetDemo()">Reset Demo Data</button>
+     </div>
+     <p class="sub" style="margin-top:16px">Note: LoanPal PH demo stores data only in this browser/device. For multi-device shared database, connect Firebase/Supabase later.</p>
+    </div>
+   </div>
+  </div>
+ </main>
+</div>
+<nav class="bottomNav" id="bottomNav"></nav>
+</section>
+
+<!-- Student modal -->
+<div class="modalBg" id="studentModal"><div class="modal">
+ <h3>🎓 Register Student</h3><p class="sub">Add a student to the database before giving pautang.</p>
+ <form id="studentForm"><div class="formGrid">
+  <div class="full"><label>Full name *</label><input name="name" required placeholder="e.g. Juan Dela Cruz"></div>
+  <div><label>Student ID *</label><input name="sid" required placeholder="e.g. 2026-00123"></div>
+  <div><label>Contact number</label><input name="contact" placeholder="09xx xxx xxxx"></div>
+  <div><label>Course *</label><select name="course"><option>BSIT</option><option>BSEd</option><option>BEEd</option><option>BSBA</option><option>BSCRIM</option><option>ELX / Electronics</option><option>BSHM</option><option>Other</option></select></div>
+  <div><label>Year & Section</label><input name="section" placeholder="e.g. 3-B"></div>
+  <div class="full"><label>Email</label><input name="email" type="email" placeholder="student@email.com"></div>
+  <div class="full"><label>Address</label><input name="address" placeholder="Barangay, City"></div>
+ </div>
+ <div class="row" style="margin-top:18px"><button type="button" class="btn ghost" onclick="closeModal('studentModal')">Cancel</button><div class="spacer"></div><button class="btn">Save Student</button></div></form>
+</div></div>
+
+<!-- Loan modal -->
+<div class="modalBg" id="loanModal"><div class="modal">
+ <h3>💸 New Pautang</h3><p class="sub">Total to pay = amount + interest. Balance updates when payments are recorded.</p>
+ <form id="loanForm"><div class="formGrid">
+  <div class="full"><label>Student *</label><select name="studentId" id="loanStudent" required></select></div>
+  <div><label>Amount ₱ *</label><input name="amount" type="number" min="1" step="0.01" required placeholder="1000"></div>
+  <div><label>Interest %</label><input name="interest" type="number" min="0" step="0.1" value="5"></div>
+  <div><label>Date borrowed</label><input name="date" type="date" id="loanDate"></div>
+  <div><label>Due date *</label><input name="due" type="date" id="loanDue" required></div>
+  <div class="full"><label>Purpose</label><input name="purpose" placeholder="e.g. Tuition, project, allowance"></div>
+ </div>
+ <div class="hint" id="loanPreview" style="margin-top:14px">Enter amount to preview total.</div>
+ <div class="row" style="margin-top:18px"><button type="button" class="btn ghost" onclick="closeModal('loanModal')">Cancel</button><div class="spacer"></div><button class="btn">Save Pautang</button></div></form>
+</div></div>
+
+<!-- Payment modal -->
+<div class="modalBg" id="payModal"><div class="modal">
+ <h3>🧾 Record Payment</h3><p class="sub">Partial or full bayad. If balance reaches ₱0, loan becomes Paid.</p>
+ <form id="payForm"><div class="formGrid">
+  <div class="full"><label>Loan (unpaid only) *</label><select name="loanId" id="payLoan" required></select></div>
+  <div><label>Amount paid ₱ *</label><input name="amount" type="number" min="1" step="0.01" required placeholder="500"></div>
+  <div><label>Date</label><input name="date" type="date" id="payDate"></div>
+  <div><label>Method</label><select name="method"><option>Cash</option><option>GCash</option><option>Bank Transfer</option><option>Other</option></select></div>
+  <div><label>Note</label><input name="note" placeholder="Optional"></div>
+ </div>
+ <div class="row" style="margin-top:18px"><button type="button" class="btn ghost" onclick="closeModal('payModal')">Cancel</button><div class="spacer"></div><button class="btn">Save Payment</button></div></form>
+</div></div>
+
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const peso=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
+const addDays=(d,n)=>{let x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const fmtDate=d=>d?new Date(d+'T00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'—';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function seed(){const t=today();return{
+ students:[
+  {id:'s1',name:'Maria Clara Santos',sid:'2026-00101',course:'BSIT',section:'3-A',contact:'0917 123 4567',email:'maria@student.edu.ph',address:'Ormoc City'},
+  {id:'s2',name:'Jose Rizal Mercado',sid:'2026-00102',course:'BSEd',section:'2-B',contact:'0918 234 5678',email:'jose@student.edu.ph',address:'Kananga, Leyte'},
+  {id:'s3',name:'Ana Marie Reyes',sid:'2026-00103',course:'BSBA',section:'4-A',contact:'0919 345 6789',email:'ana@student.edu.ph',address:'Ormoc City'},
+  {id:'s4',name:'Mark Anthony Cruz',sid:'2026-00104',course:'ELX / Electronics',section:'3-B',contact:'0920 456 7890',email:'mark@student.edu.ph',address:'Albuera, Leyte'},
+  {id:'s5',name:'Lea Joy Fernandez',sid:'2026-00105',course:'BEEd',section:'1-C',contact:'0921 567 8901',email:'lea@student.edu.ph',address:'Ormoc City'},
+  {id:'s6',name:'Carlo James Tan',sid:'2026-00106',course:'BSHM',section:'2-A',contact:'0922 678 9012',email:'carlo@student.edu.ph',address:'Merida, Leyte'}],
+ loans:[
+  {id:'l1',studentId:'s1',amount:3000,interest:5,date:addDays(t,-12),due:addDays(t,3),purpose:'Tuition balance'},
+  {id:'l2',studentId:'s2',amount:1500,interest:5,date:addDays(t,-25),due:addDays(t,-4),purpose:'Project materials'},
+  {id:'l3',studentId:'s3',amount:5000,interest:3,date:addDays(t,-8),due:addDays(t,14),purpose:'Allowance'},
+  {id:'l4',studentId:'s4',amount:2000,interest:5,date:addDays(t,-30),due:addDays(t,-9),purpose:'Thesis prototype parts'},
+  {id:'l5',studentId:'s5',amount:1000,interest:0,date:addDays(t,-20),due:addDays(t,-2),purpose:'School supplies'},
+  {id:'l6',studentId:'s6',amount:2500,interest:5,date:addDays(t,-5),due:addDays(t,10),purpose:'Uniform'}],
+ payments:[
+  {id:'p1',loanId:'l1',amount:1000,date:addDays(t,-5),method:'GCash',note:'Partial'},
+  {id:'p2',loanId:'l3',amount:2000,date:addDays(t,-2),method:'Cash',note:''},
+  {id:'p3',loanId:'l5',amount:1000,date:addDays(t,-3),method:'Cash',note:'Full payment'},
+  {id:'p4',loanId:'l4',amount:500,date:addDays(t,-10),method:'GCash',note:'Partial'}]
+}}
+let DB;
+try{DB=JSON.parse(localStorage.getItem('loanpalph_v1'))||seed()}catch(e){DB=seed()}
+const save=()=>localStorage.setItem('loanpalph_v1',JSON.stringify(DB));
+const student=id=>DB.students.find(s=>s.id===id)||{name:'(deleted)',sid:'—',course:'—'};
+const loanTotal=l=>l.amount*(1+(+l.interest||0)/100);
+const loanPaid=l=>DB.payments.filter(p=>p.loanId===l.id).reduce((a,p)=>a+ +p.amount,0);
+const loanBal=l=>Math.max(0,loanTotal(l)-loanPaid(l));
+const loanStatus=l=>loanBal(l)<=0.005?'Paid':(l.due<today()?'Overdue':'Active');
+const initials=n=>n.split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+const pill=s=>`<span class="pill ${s==='Paid'?'green':s==='Overdue'?'red':'amber'}">${s}</span>`;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+const ICONS={
+ dashboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+ students:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>',
+ loans:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/></svg>',
+ payments:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z"/><path d="M9 7h6M9 11h6"/></svg>',
+ reports:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>'};
+const VIEWS=[['dashboard','Dashboard','Overview sa students, pautang, ug collections.'],['students','Students','Student registration database.'],['loans','Pautang','Loans, balances, due dates and status.'],['payments','Payments','Bayad history and recording.'],['reports','Reports','Totals, top borrowers and export tools.']];
+$('#sideNav').innerHTML=VIEWS.map(([v,t])=>`<button class="navBtn ${v==='dashboard'?'active':''}" data-view="${v}" onclick="showView('${v}')">${ICONS[v]}${t}</button>`).join('');
+$('#bottomNav').innerHTML=VIEWS.map(([v,t])=>`<button class="${v==='dashboard'?'active':''}" data-view="${v}" onclick="showView('${v}')">${ICONS[v]}${t}</button>`).join('');
+function showView(v){$$('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));
+ $$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+ const f=VIEWS.find(x=>x[0]===v);$('#pageTitle').textContent=f[1];$('#pageSub').textContent=f[2];window.scrollTo({top:0,behavior:'smooth'})}
+function openModal(id){fillSelects();$('#'+id).classList.add('open')}
+function closeModal(id){$('#'+id).classList.remove('open')}
+$$('.modalBg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+function fillSelects(){
+ $('#loanStudent').innerHTML=DB.students.map(s=>`<option value="${s.id}">${esc(s.name)} — ${esc(s.sid)} (${esc(s.course)} ${esc(s.section||'')})</option>`).join('')||'<option value="">No students yet — register first</option>';
+ const unpaid=DB.loans.filter(l=>loanBal(l)>0.005);
+ $('#payLoan').innerHTML=unpaid.map(l=>`<option value="${l.id}">${esc(student(l.studentId).name)} — ${esc(l.purpose||'Loan')} • Balance ${peso(loanBal(l))} • Due ${fmtDate(l.due)}</option>`).join('')||'<option value="">No unpaid loans</option>';
+ const courses=[...new Set(DB.students.map(s=>s.course))];
+ const cur=$('#courseFilter').value;
+ $('#courseFilter').innerHTML='<option value="">All courses</option>'+courses.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
+}
+function render(){
+ save();fillSelects();
+ const totalLoan=DB.loans.reduce((a,l)=>a+loanTotal(l),0), collected=DB.payments.reduce((a,p)=>a+ +p.amount,0);
+ const outstanding=DB.loans.reduce((a,l)=>a+loanBal(l),0);
+ const overdue=DB.loans.filter(l=>loanStatus(l)==='Overdue');
+ const overdueAmt=overdue.reduce((a,l)=>a+loanBal(l),0);
+ const rate=totalLoan?Math.min(100,collected/totalLoan*100):0;
+ $('#stats').innerHTML=`
+  <div class="card stat"><small>🎓 Registered Students</small><div class="num">${DB.students.length}</div><p>${[...new Set(DB.students.map(s=>s.course))].length} courses</p></div>
+  <div class="card stat"><small>💸 Total Pautang</small><div class="num">${peso(totalLoan)}</div><p>${DB.loans.length} loans (with interest)</p></div>
+  <div class="card stat"><small>🧾 Collected</small><div class="num up">${peso(collected)}</div><p>${rate.toFixed(1)}% collection rate</p></div>
+  <div class="card stat"><small>⚠️ Outstanding</small><div class="num ${overdue.length?'down':''}">${peso(outstanding)}</div><p class="${overdue.length?'down':''}">${overdue.length} overdue • ${peso(overdueAmt)}</p></div>`;
+ const recent=[...DB.loans].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+ $('#recentLoans').innerHTML=recent.map(l=>{const s=student(l.studentId);return`<tr>
+  <td><div class="who"><div class="avatar">${initials(s.name)}</div><div><b>${esc(s.name)}</b><span>${esc(l.purpose||'')}</span></div></div></td>
+  <td>${peso(loanTotal(l))}</td><td><b>${peso(loanBal(l))}</b></td><td>${fmtDate(l.due)}</td><td>${pill(loanStatus(l))}</td>
+  <td>${loanBal(l)>0?`<button class="btn sm" onclick="payFor('${l.id}')">Bayad</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No loans yet. Click + Pautang.</td></tr>';
+ $('#donut').innerHTML=`<div class="donut" style="background:conic-gradient(var(--grn) 0 ${rate}%,rgba(125,211,252,.15) ${rate}% 100%)"><div><div><b>${rate.toFixed(0)}%</b><span>COLLECTED</span></div></div></div>`;
+ $('#legend').innerHTML=`<div><i style="background:var(--grn)"></i>Collected — ${peso(collected)}</div><div><i style="background:rgba(125,211,252,.4)"></i>Outstanding — ${peso(outstanding)}</div>`;
+ const alerts=DB.loans.filter(l=>loanBal(l)>0.005&&l.due<=addDays(today(),7)).sort((a,b)=>a.due.localeCompare(b.due));
+ $('#alerts').innerHTML=alerts.map(l=>{const s=student(l.studentId),od=l.due<today();return`<div class="alertItem"><div style="font-size:22px">${od?'🔴':'🟡'}</div>
+  <div style="flex:1"><b>${esc(s.name)}</b> — ${peso(loanBal(l))}<p>${od?'Overdue since':'Due'} ${fmtDate(l.due)} • ${esc(l.purpose||'')} • ${esc(s.contact||'')}</p></div>
+  <button class="btn sm" onclick="payFor('${l.id}')">Bayad</button></div>`}).join('')||'<div class="empty">✅ Walay due/overdue within 7 days.</div>';
+ // students
+ const q=($('#studentSearch').value||'').toLowerCase(), cf=$('#courseFilter').value;
+ const studs=DB.students.filter(s=>(!cf||s.course===cf)&&JSON.stringify(s).toLowerCase().includes(q));
+ $('#studentRows').innerHTML=studs.map(s=>{const ls=DB.loans.filter(l=>l.studentId===s.id);
+  const bal=ls.reduce((a,l)=>a+loanBal(l),0);return`<tr>
+  <td><div class="who"><div class="avatar">${initials(s.name)}</div><div><b>${esc(s.name)}</b><span>${esc(s.email||'')}</span></div></div></td>
+  <td>${esc(s.sid)}</td><td><span class="pill sky">${esc(s.course)}</span> ${esc(s.section||'')}</td><td>${esc(s.contact||'—')}</td>
+  <td><b class="${bal>0?'warn':''}">${peso(bal)}</b></td><td>${ls.length}</td>
+  <td><div class="row"><button class="btn sky sm" onclick="loanFor('${s.id}')">+ Pautang</button>
+  <button class="btn ghost sm" onclick="delStudent('${s.id}')">Delete</button></div></td></tr>`}).join('')||'<tr><td colspan="7" class="empty">No students found.</td></tr>';
+ // loans
+ const lq=($('#loanSearch').value||'').toLowerCase(), sf=$('#statusFilter').value;
+ const loans=[...DB.loans].sort((a,b)=>a.due.localeCompare(b.due)).filter(l=>{
+  const s=student(l.studentId);return(!sf||loanStatus(l)===sf)&&(s.name+' '+l.purpose).toLowerCase().includes(lq)});
+ $('#loanRows').innerHTML=loans.map(l=>{const s=student(l.studentId),pct=loanTotal(l)?loanPaid(l)/loanTotal(l)*100:0;return`<tr>
+  <td><div class="who"><div class="avatar">${initials(s.name)}</div><div><b>${esc(s.name)}</b><span>${esc(s.sid)} • ${esc(s.course)}</span></div></div></td>
+  <td>${esc(l.purpose||'—')}<br><span style="color:var(--mut);font-size:12px">${fmtDate(l.date)} • ${l.interest||0}% interest</span></td>
+  <td>${peso(loanTotal(l))}</td><td class="up">${peso(loanPaid(l))}</td><td><b>${peso(loanBal(l))}</b></td>
+  <td><div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div><span style="font-size:12px;color:var(--mut)">${pct.toFixed(0)}% paid</span></td>
+  <td>${fmtDate(l.due)}</td><td>${pill(loanStatus(l))}</td>
+  <td><div class="row">${loanBal(l)>0?`<button class="btn sm" onclick="payFor('${l.id}')">Bayad</button>`:''}
+  <button class="btn ghost sm" onclick="delLoan('${l.id}')">Delete</button></div></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">No loans found.</td></tr>';
+ // payments
+ const pq=($('#paySearch').value||'').toLowerCase();
+ const pays=[...DB.payments].sort((a,b)=>b.date.localeCompare(a.date)).filter(p=>{
+  const l=DB.loans.find(x=>x.id===p.loanId);return((l?student(l.studentId).name:'')+' '+p.method).toLowerCase().includes(pq)});
+ $('#payRows').innerHTML=pays.map(p=>{const l=DB.loans.find(x=>x.id===p.loanId);const s=l?student(l.studentId):{name:'—'};return`<tr>
+  <td>${fmtDate(p.date)}</td><td><b>${esc(s.name)}</b></td><td>${esc(l?l.purpose||'Loan':'—')}</td>
+  <td><span class="pill ${p.method==='GCash'?'sky':'green'}">${esc(p.method)}</span></td>
+  <td><b class="up">${peso(p.amount)}</b></td><td>${esc(p.note||'—')}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No payments yet.</td></tr>';
+ // reports
+ $('#reportStats').innerHTML=$('#stats').innerHTML;
+ const byStudent=DB.students.map(s=>({s,bal:DB.loans.filter(l=>l.studentId===s.id).reduce((a,l)=>a+loanBal(l),0)}))
+  .filter(x=>x.bal>0).sort((a,b)=>b.bal-a.bal).slice(0,6);
+ const max=byStudent[0]?.bal||1;
+ $('#topBorrowers').innerHTML=byStudent.map(({s,bal})=>`<div style="margin-bottom:15px"><div class="row"><b>${esc(s.name)}</b><span style="color:var(--mut);font-size:12px">${esc(s.course)} ${esc(s.section||'')}</span><div class="spacer"></div><b class="warn">${peso(bal)}</b></div>
+  <div class="bar" style="margin-top:7px"><i style="width:${bal/max*100}%"></i></div></div>`).join('')||'<div class="empty">✅ Walay outstanding balance.</div>';
+}
+function payFor(loanId){openModal('payModal');$('#payLoan').value=loanId;$('#payDate').value=today()}
+function loanFor(sid){openModal('loanModal');$('#loanStudent').value=sid}
+function delStudent(id){const s=student(id);if(!confirm('Delete student '+s.name+'? Their loans/payments will also be removed.'))return;
+ const lids=DB.loans.filter(l=>l.studentId===id).map(l=>l.id);
+ DB.payments=DB.payments.filter(p=>!lids.includes(p.loanId));DB.loans=DB.loans.filter(l=>l.studentId!==id);
+ DB.students=DB.students.filter(s=>s.id!==id);render();toast('Student deleted.')}
+function delLoan(id){if(!confirm('Delete this loan and its payments?'))return;
+ DB.payments=DB.payments.filter(p=>p.loanId!==id);DB.loans=DB.loans.filter(l=>l.id!==id);render();toast('Loan deleted.')}
+function resetDemo(){if(!confirm('Reset all data back to demo students/loans?'))return;DB=seed();render();toast('Demo data restored.')}
+function exportCSV(kind){let rows=[],name=kind+'.csv';
+ if(kind==='students'){rows=[['Name','Student ID','Course','Section','Contact','Email','Address','Active Balance'],
+  ...DB.students.map(s=>[s.name,s.sid,s.course,s.section,s.contact,s.email,s.address,DB.loans.filter(l=>l.studentId===s.id).reduce((a,l)=>a+loanBal(l),0).toFixed(2)])]}
+ if(kind==='loans'){rows=[['Student','Student ID','Purpose','Amount','Interest %','Total','Paid','Balance','Date','Due','Status'],
+  ...DB.loans.map(l=>{const s=student(l.studentId);return[s.name,s.sid,l.purpose,l.amount,l.interest,loanTotal(l).toFixed(2),loanPaid(l).toFixed(2),loanBal(l).toFixed(2),l.date,l.due,loanStatus(l)]})]}
+ if(kind==='payments'){rows=[['Date','Student','Loan Purpose','Method','Amount','Note'],
+  ...DB.payments.map(p=>{const l=DB.loans.find(x=>x.id===p.loanId);return[p.date,l?student(l.studentId).name:'',l?l.purpose:'',p.method,p.amount,p.note]})]}
+ const csv=rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='loanpal-ph-'+name;a.click();toast('CSV exported: '+name)}
+$('#studentForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
+ if(DB.students.some(s=>s.sid===f.get('sid'))){toast('⚠️ Student ID already registered.');return}
+ DB.students.push({id:uid(),name:f.get('name'),sid:f.get('sid'),course:f.get('course'),section:f.get('section'),contact:f.get('contact'),email:f.get('email'),address:f.get('address')});
+ e.target.reset();closeModal('studentModal');render();showView('students');toast('✅ Student registered.')});
+function loanPreview(){const f=new FormData($('#loanForm'));const amt=+f.get('amount')||0,int=+f.get('interest')||0;
+ $('#loanPreview').innerHTML=amt?`Total to pay: <b>${peso(amt*(1+int/100))}</b> &nbsp;•&nbsp; Interest: ${peso(amt*int/100)}`:'Enter amount to preview total.'}
+$('#loanForm').addEventListener('input',loanPreview);
+$('#loanForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
+ if(!f.get('studentId')){toast('⚠️ Register a student first.');return}
+ DB.loans.push({id:uid(),studentId:f.get('studentId'),amount:+f.get('amount'),interest:+f.get('interest')||0,
+  date:f.get('date')||today(),due:f.get('due'),purpose:f.get('purpose')});
+ e.target.reset();$('#loanDate').value=today();$('#loanDue').value=addDays(today(),15);loanPreview();
+ closeModal('loanModal');render();showView('loans');toast('✅ Pautang saved.')});
+$('#payForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
+ const loan=DB.loans.find(l=>l.id===f.get('loanId'));if(!loan){toast('⚠️ No unpaid loan selected.');return}
+ const amt=Math.min(+f.get('amount'),loanBal(loan));
+ DB.payments.push({id:uid(),loanId:loan.id,amount:amt,date:f.get('date')||today(),method:f.get('method'),note:f.get('note')});
+ e.target.reset();$('#payDate').value=today();closeModal('payModal');render();showView('payments');
+ toast(loanBal(loan)<=0.005?'🎉 Fully paid! Loan closed.':'✅ Payment recorded. Balance: '+peso(loanBal(loan)))});
+['studentSearch','loanSearch','paySearch'].forEach(id=>$('#'+id).addEventListener('input',render));
+['courseFilter','statusFilter'].forEach(id=>$('#'+id).addEventListener('change',render));
+function enterApp(){$('#login').style.display='none';$('#app').style.display='block';sessionStorage.setItem('loanpalph_login','1');render()}
+function logout(){sessionStorage.removeItem('loanpalph_login');location.reload()}
+$('#loginForm').addEventListener('submit',e=>{e.preventDefault();
+ if($('#liUser').value.trim()==='admin'&&$('#liPass').value==='admin123')enterApp();
+ else toast('❌ Wrong username/password. Demo: admin / admin123')});
+$('#demoBtn').addEventListener('click',enterApp);
+$('#loanDate').value=today();$('#loanDue').value=addDays(today(),15);$('#payDate').value=today();
+if(sessionStorage.getItem('loanpalph_login')||new URLSearchParams(location.search).has('demo'))enterApp();else render();
+</script></body></html>
