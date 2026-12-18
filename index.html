@@ -114,9 +114,10 @@ tr:last-child td{border-bottom:0}
  .layout{grid-template-columns:1fr}aside{display:none}main{padding:16px 14px 104px;padding-top:calc(16px + env(safe-area-inset-top))}
  header.top h2{font-size:24px}.stats{gap:10px;grid-template-columns:1fr 1fr}.stat .num{font-size:21px}.stat{padding:15px}.card{padding:16px;border-radius:19px}
  .tableWrap{overflow-x:auto}table{min-width:620px}
- .bottomNav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(255,253,248,.97);border:1px solid var(--line);border-radius:20px;padding:8px;z-index:40;box-shadow:0 16px 36px rgba(146,100,40,.22)}
- .bottomNav button{background:transparent;color:var(--mut);font-size:10px;font-weight:800;padding:7px 2px;border-radius:13px}
- .bottomNav button svg{width:21px;height:21px;display:block;margin:0 auto 3px}
+ .bottomNav{display:grid;grid-template-columns:repeat(6,1fr);align-items:stretch;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));min-height:68px;background:#fffdf8;border:1px solid var(--line);border-radius:20px;padding:8px;z-index:60;box-shadow:0 16px 36px rgba(146,100,40,.22)}
+ .bottomNav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;background:transparent;color:var(--mut);font-size:10px;font-weight:800;line-height:1.1;padding:7px 2px;border-radius:13px}
+ .bottomNav button svg{width:22px;height:22px;display:block;flex:none;margin:0}
+ .bottomNav button span{display:block;line-height:1.1;white-space:nowrap}
  .bottomNav button.active{color:#fff;background:var(--teal);--ic1:#fff;--ic2:var(--org)}
  .formGrid{grid-template-columns:1fr}.feats{grid-template-columns:1fr}
  .profile .meta{display:none}#mobileLogo{display:flex!important}.searchPill,.datePill{display:none}
@@ -332,7 +333,14 @@ tr:last-child td{border-bottom:0}
   </div>
  </main>
 </div>
-<nav class="bottomNav" id="bottomNav"></nav>
+<nav class="bottomNav" id="bottomNav" aria-label="Main menu">
+ <button class="active" data-view="dashboard" onclick="showView('dashboard')"><svg class="ic" aria-hidden="true"><use href="#i-dashboard"/></svg><span>Dashboard</span></button>
+ <button data-view="students" onclick="showView('students')"><svg class="ic" aria-hidden="true"><use href="#i-students"/></svg><span>Students</span></button>
+ <button data-view="loans" onclick="showView('loans')"><svg class="ic" aria-hidden="true"><use href="#i-pautang"/></svg><span>Pautang</span></button>
+ <button data-view="payments" onclick="showView('payments')"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg><span>Payments</span></button>
+ <button data-view="reports" onclick="showView('reports')"><svg class="ic" aria-hidden="true"><use href="#i-reports"/></svg><span>Reports</span></button>
+ <button data-view="profile" onclick="showView('profile')"><svg class="ic" aria-hidden="true"><use href="#i-profile"/></svg><span>Profile</span></button>
+</nav>
 </section>
 
 <!-- Student modal -->
@@ -386,8 +394,8 @@ tr:last-child td{border-bottom:0}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyDjxWLh_8NvpRUVw4g8XmT23qM2b2jg4bM",authDomain:"loanpalph.firebaseapp.com",projectId:"loanpalph",storageBucket:"loanpalph.firebasestorage.app",messagingSenderId:"101120819745",appId:"1:101120819745:web:ccb9dc2d86019888f0d960"};
-firebase.initializeApp(firebaseConfig);
-const fbAuth=firebase.auth(), fbDb=firebase.firestore();
+let fbAuth=null, fbDb=null;
+try{if(window.firebase){firebase.initializeApp(firebaseConfig);fbAuth=firebase.auth();fbDb=firebase.firestore()}}catch(e){fbAuth=null;fbDb=null}
 let fbUser=null, sharedReady=false, applyingRemote=false, cloudTimer=null, pendingProfile=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const peso=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -425,7 +433,7 @@ DB.students.forEach(st=>{if(st.orgFee===undefined)st.orgFee=500;if(st.orgFeePaid
 if(!Array.isArray(DB.fundSources))DB.fundSources=[{id:'f1',name:'Organization starting fund',amount:20000,date:today()}];
 if(!Array.isArray(DB.notifications))DB.notifications=[];
 const save=()=>{localStorage.setItem('loanpalph_v1',JSON.stringify(DB));
- if(fbUser&&sharedReady&&!applyingRemote){clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{
+ if(fbUser&&fbDb&&sharedReady&&!applyingRemote){clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{
   fbDb.collection('shared').doc('main').set({data:DB,updatedAt:Date.now(),updatedBy:fbUser.email})
    .catch(e=>toast('Cloud save failed: '+e.message))},400)}};
 const collectedFees=()=>DB.students.filter(st=>st.orgFeePaid).reduce((a,st)=>a+(+st.orgFee||0),0);
@@ -452,7 +460,7 @@ const ICONS={dashboard:'i-dashboard',students:'i-students',loans:'i-pautang',pay
 const navIcon=v=>`<svg class="ic" aria-hidden="true"><use href="#${ICONS[v]}"/></svg>`;
 const VIEWS=[['dashboard','Dashboard','Overview sa students, pautang, ug collections.'],['students','Students','Student registration database.'],['loans','Pautang Loans','Loans, balances, due dates and status.'],['payments','Payments','Bayad history and recording.'],['reports','Reports','Totals, top borrowers and export tools.'],['profile','My Profile','Your EVSU account, photo and pautang.']];
 $('#sideNav').innerHTML=VIEWS.slice(0,5).map(([v,t])=>`<button class="navBtn ${v==='dashboard'?'active':''}" data-view="${v}" onclick="showView('${v}')">${navIcon(v)}${t}<svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></button>`).join('');
-$('#bottomNav').innerHTML=VIEWS.map(([v,t])=>`<button class="${v==='dashboard'?'active':''}" data-view="${v}" onclick="showView('${v}')">${navIcon(v)}${t.replace('Pautang Loans','Pautang').replace('My Profile','Profile')}</button>`).join('');
+$('#bottomNav').innerHTML=VIEWS.map(([v,t])=>`<button class="${v==='dashboard'?'active':''}" data-view="${v}" onclick="showView('${v}')">${navIcon(v)}<span>${t.replace('Pautang Loans','Pautang').replace('My Profile','Profile')}</span></button>`).join('');
 function showView(v){$$('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));
  $$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
  const f=VIEWS.find(x=>x[0]===v);if(v==='dashboard'&&currentUser){$('#pageTitle').innerHTML='Kumusta, '+esc(currentUser.name.split(' ')[0])+'!';$('#pageSub').textContent="Here's what's happening with your pautang today."}else{$('#pageTitle').textContent=f[1];$('#pageSub').textContent=f[2]}if(v==='profile')renderProfile();window.scrollTo({top:0,behavior:'smooth'})}
@@ -591,7 +599,7 @@ $('#globalSearch').addEventListener('input',e=>{showView('students');$('#student
 /* ===== Accounts: Firebase Auth (EVSU email) + Firestore shared database ===== */
 const EVSU_RE=/^[^\s@]+@evsu\.edu\.ph$/i;
 let currentUser=null;
-function saveProfileCloud(){if(fbUser&&currentUser)fbDb.collection('users').doc(fbUser.uid)
+function saveProfileCloud(){if(fbUser&&fbDb&&currentUser)fbDb.collection('users').doc(fbUser.uid)
  .set({...currentUser,email:fbUser.email},{merge:true}).catch(e=>toast('Profile save failed: '+e.message))}
 function authTab(t){$('#tabLogin').classList.toggle('active',t==='login');$('#tabRegister').classList.toggle('active',t==='register');
  $('#loginForm').style.display=t==='login'?'flex':'none';$('#registerForm').style.display=t==='register'?'flex':'none'}
@@ -618,8 +626,9 @@ function renderProfile(){if(!currentUser)return;const u=currentUser,st=myStudent
   :'<div class="empty">Walay pautang under your EVSU email yet.'+(st&&!st.orgFeePaid?'<br>Org fee unpaid — dili pa pwede manghulam.':'')+'</div>'}
 function enterApp(u){currentUser=u;
  $('#login').style.display='none';$('#app').style.display='block';applyProfileChrome();render();showView('dashboard')}
-function logout(){fbAuth.signOut().then(()=>location.reload())}
+function logout(){if(fbAuth)fbAuth.signOut().then(()=>location.reload());else location.reload()}
 async function loadSharedAndEnter(profile){
+ if(!fbDb){enterApp(profile);return}
  const ref=fbDb.collection('shared').doc('main');
  try{const snap=await ref.get();
   if(snap.exists&&snap.data().data){DB=snap.data().data;normalizeDB()}
@@ -643,6 +652,7 @@ function normalizeDB(){DB.students=DB.students||[];DB.loans=DB.loans||[];DB.paym
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginErr').classList.remove('show');
  const email=$('#liEmail').value.trim().toLowerCase();
  if(!EVSU_RE.test(email)){authErr('#loginErr','EVSU email ra ang dawaton — dapat @evsu.edu.ph (e.g. firstname.lastname@evsu.edu.ph).');return}
+ if(!fbAuth){authErr('#loginErr','Dili ma-load ang Firebase — check imong internet, dayon refresh.');return}
  try{await fbAuth.signInWithEmailAndPassword(email,$('#liPass').value)}
  catch(err){authErr('#loginErr',''+(err.code==='auth/invalid-credential'||err.code==='auth/wrong-password'||err.code==='auth/user-not-found'
   ?'Wrong EVSU email or password. Walay account? Tap Register.':err.message))}});
@@ -652,6 +662,7 @@ $('#registerForm').addEventListener('submit',async e=>{e.preventDefault();$('#re
  if(f.get('password')!==f.get('confirm')){authErr('#regErr','Password ug confirm password dili pareha.');return}
  pendingProfile={name:String(f.get('name')).trim(),email,role:'Student',
   sid:String(f.get('sid')).trim(),course:f.get('course'),section:f.get('section'),contact:f.get('contact'),photo:''};
+ if(!fbAuth){pendingProfile=null;authErr('#regErr','Dili ma-load ang Firebase — check imong internet, dayon refresh.');return}
  try{await fbAuth.createUserWithEmailAndPassword(email,String(f.get('password')))}
  catch(err){pendingProfile=null;authErr('#regErr',''+(err.code==='auth/email-already-in-use'
   ?'Kana nga EVSU email naka-register na. Login na lang.':err.message))}});
@@ -674,7 +685,7 @@ $('#photoInput').addEventListener('change',e=>{const file=e.target.files[0];if(!
  img.src=url});
 $('#loanDate').value=today();$('#loanDue').value=addDays(today(),15);$('#payDate').value=today();
 render();
-fbAuth.onAuthStateChanged(async user=>{fbUser=user;if(!user)return;
+if(fbAuth)fbAuth.onAuthStateChanged(async user=>{fbUser=user;if(!user)return;
  if(!EVSU_RE.test(user.email||'')){toast('EVSU email ra ang pwede.');await fbAuth.signOut();return}
  let profile=pendingProfile;pendingProfile=null;
  try{const doc=await fbDb.collection('users').doc(user.uid).get();
