@@ -110,6 +110,7 @@ tr:last-child td{border-bottom:0}
 #toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:#0b4f49;border:1px solid rgba(45,212,191,.6);color:#e6fff8;padding:13px 18px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .bottomNav{display:none}
+body.student-mode [data-view="students"],body.student-mode [data-view="reports"],body.student-mode .admin-only{display:none!important}
 .profileHero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .profileHero .avatar{width:88px;height:88px;font-size:32px;border:3px solid #fff;box-shadow:0 10px 26px rgba(146,100,40,.25)}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:16px}
@@ -125,6 +126,7 @@ tr:last-child td{border-bottom:0}
  .bottomNav button svg{width:22px;height:22px;display:block;flex:none;margin:0}
  .bottomNav button span{display:block;line-height:1.1;white-space:nowrap}
  .bottomNav button.active{color:#fff;background:var(--teal);--ic1:#fff;--ic2:var(--org)}
+ body.student-mode .bottomNav{grid-template-columns:repeat(4,1fr)}
  .formGrid{grid-template-columns:1fr}.feats{grid-template-columns:1fr}
  .profile .meta{display:none}#mobileLogo{display:flex!important}.searchPill,.datePill{display:none}
 }
@@ -227,10 +229,10 @@ tr:last-child td{border-bottom:0}
   <div class="sideLabel">GENERAL</div>
   <button class="navBtn" data-view="profile" onclick="showView('profile')"><svg class="ic" aria-hidden="true"><use href="#i-profile"/></svg>Profile<svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
   <button class="navBtn" onclick="showView('profile')"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Settings<svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-  <button class="navBtn" onclick="showView('reports')"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>Notifications<span class="navBadge" id="sideNotifBadge">0</span></button>
-  <button class="navBtn" onclick="showView('students');setTimeout(()=>document.querySelector('#studentSearch').focus(),80)"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Search</button>
+  <button class="navBtn admin-only" onclick="showView('reports')"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>Notifications<span class="navBadge" id="sideNotifBadge">0</span></button>
+  <button class="navBtn admin-only" onclick="showView('students');setTimeout(()=>document.querySelector('#studentSearch').focus(),80)"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Search</button>
   <div style="border-top:1px solid var(--line);margin:10px 4px"></div>
-  <button class="navBtn" onclick="showView('reports')"><svg class="ic" aria-hidden="true"><use href="#i-export"/></svg>Export</button>
+  <button class="navBtn admin-only" onclick="showView('reports')"><svg class="ic" aria-hidden="true"><use href="#i-export"/></svg>Export</button>
   <div class="sideCard"><svg class="ic lg" aria-hidden="true"><use href="#i-pautang"/></svg><b style="display:block;margin-top:8px">Need funds for school?</b><p>Apply for Pautang in minutes.</p>
   <button class="btn sm" style="width:100%" onclick="openModal('loanModal')">Apply Now →</button></div>
   <button class="sideProfile" onclick="showView('profile')"><div class="avatar" id="sideAvatar">A</div><div style="flex:1;min-width:0"><b id="sideName">Admin</b><span id="sideRole">Org Admin</span></div><span style="color:var(--mut)">•••</span></button>
@@ -239,9 +241,9 @@ tr:last-child td{border-bottom:0}
   <header class="top">
    <div><div class="logo" id="mobileLogo" style="display:none;margin-bottom:10px;font-size:20px"><svg class="logoMark" style="width:44px;height:44px" aria-hidden="true"><use href="#i-logo"/></svg><div>LoanPal <span>PH</span><small>Student Pautang</small></div></div><h2 id="pageTitle">Dashboard</h2><p id="pageSub">Overview sa students, pautang, ug collections.</p></div>
    <div class="row">
-    <div class="searchPill"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="globalSearch" placeholder="Search student, loan ID, or payment..."></div>
+    <div class="searchPill admin-only"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="globalSearch" placeholder="Search student, loan ID, or payment..."></div>
     <div class="datePill" id="datePill"></div>
-    <button class="bellBtn" title="Notifications" onclick="showView('reports')" aria-label="Notifications"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><i id="bellDot"></i></button>
+    <button class="bellBtn admin-only" title="Notifications" onclick="showView('reports')" aria-label="Notifications"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><i id="bellDot"></i></button>
     <button class="btn orange sm" onclick="openModal('loanModal')">+ New Pautang</button>
     <div class="profile" onclick="showView('profile')" title="My Profile"><div class="avatar" id="headAvatar">A</div><div class="meta"><b id="headName">Admin</b><span id="headEmail">admin@evsu.edu.ph</span></div></div>
     <button class="btn ghost sm" onclick="logout()">Logout</button>
@@ -251,27 +253,27 @@ tr:last-child td{border-bottom:0}
   <div class="view active" id="view-dashboard">
    <div class="stats" id="stats"></div>
    <div class="grid2">
-    <div class="card"><div class="row"><div><h3>Recent Borrowers</h3><p class="sub">Latest pautang applications and balance status.</p></div><div class="spacer"></div>
+    <div class="card"><div class="row"><div><h3 id="dashRecentTitle">Recent Borrowers</h3><p class="sub" id="dashRecentSub">Latest pautang applications and balance status.</p></div><div class="spacer"></div>
     <button class="btn ghost sm" onclick="showView('loans')">View all</button></div>
     <div class="tableWrap"><table><thead><tr><th>Student</th><th>Amount</th><th>Balance</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody id="recentLoans"></tbody></table></div></div>
     <div>
-     <div class="card" style="margin-bottom:14px"><h3>Collection Progress</h3><p class="sub">Collected vs total pautang (with interest).</p><div id="donut"></div><div class="legend" id="legend"></div></div>
-     <div class="card"><h3>Due Soon Reminders</h3><p class="sub">Payments due soon or already overdue — needs follow-up.</p><div id="alerts"></div></div>
+     <div class="card" style="margin-bottom:14px"><h3 id="dashProgressTitle">Collection Progress</h3><p class="sub" id="dashProgressSub">Collected vs total pautang (with interest).</p><div id="donut"></div><div class="legend" id="legend"></div></div>
+     <div class="card"><h3 id="dashDueTitle">Due Soon Reminders</h3><p class="sub">Payments due soon or already overdue — needs follow-up.</p><div id="alerts"></div></div>
     </div>
    </div>
   </div>
 
   <div class="view" id="view-students">
    <div class="card"><div class="row"><div><h3><svg class="ic" aria-hidden="true"><use href="#i-students"/></svg>Student Registration</h3><p class="sub">Registered students database. Search by name, ID, course or section.</p></div><div class="spacer"></div>
-   <button class="btn ghost sm" onclick="exportCSV('students')">Export CSV</button>
-   <button class="btn sm" onclick="openModal('studentModal')">+ Register Student</button></div>
+   <button class="btn admin-only ghost sm" onclick="exportCSV('students')">Export CSV</button>
+   <button class="btn admin-only sm" onclick="openModal('studentModal')">+ Register Student</button></div>
    <div class="toolbar"><input id="studentSearch" placeholder="Search student, ID, course..."><select id="courseFilter"><option value="">All courses</option></select></div>
    <div class="tableWrap"><table><thead><tr><th>Student</th><th>Student ID</th><th>Course</th><th>Contact</th><th>Org Fee</th><th>Active Balance</th><th>Loans</th><th>Actions</th></tr></thead><tbody id="studentRows"></tbody></table></div></div>
   </div>
 
   <div class="view" id="view-loans">
-   <div class="card"><div class="row"><div><h3><svg class="ic" aria-hidden="true"><use href="#i-pautang"/></svg>Pautang Loans</h3><p class="sub">All loans — amount, interest, paid, balance, due date and status.</p></div><div class="spacer"></div>
-   <button class="btn ghost sm" onclick="exportCSV('loans')">Export CSV</button>
+   <div class="card"><div class="row"><div><h3><svg class="ic" aria-hidden="true"><use href="#i-pautang"/></svg>Pautang Loans</h3><p class="sub" id="loansSub">All loans — amount, interest, paid, balance, due date and status.</p></div><div class="spacer"></div>
+   <button class="btn admin-only ghost sm" onclick="exportCSV('loans')">Export CSV</button>
    <button class="btn sm" onclick="openModal('loanModal')">+ New Pautang</button></div>
    <div class="toolbar"><input id="loanSearch" placeholder="Search student or purpose...">
    <select id="statusFilter"><option value="">All status</option><option>Active</option><option>Overdue</option><option>Paid</option></select></div>
@@ -279,8 +281,8 @@ tr:last-child td{border-bottom:0}
   </div>
 
   <div class="view" id="view-payments">
-   <div class="card"><div class="row"><div><h3><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg>Payment History</h3><p class="sub">Every bayad recorded, newest first.</p></div><div class="spacer"></div>
-   <button class="btn sm" onclick="openModal('payModal')">+ Record Payment</button></div>
+   <div class="card"><div class="row"><div><h3><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg>Payment History</h3><p class="sub" id="paymentsSub">Every bayad recorded, newest first.</p></div><div class="spacer"></div>
+   <button class="btn admin-only sm" onclick="openModal('payModal')">+ Record Payment</button></div>
    <div class="toolbar"><input id="paySearch" placeholder="Search student or method..."></div>
    <div class="tableWrap"><table><thead><tr><th>Date</th><th>Student</th><th>Loan</th><th>Method</th><th>Amount</th><th>Note</th></tr></thead><tbody id="payRows"></tbody></table></div></div>
   </div>
@@ -457,7 +459,7 @@ function notify(text){DB.notifications.unshift({id:uid(),date:today(),text});DB.
 function eligibility(studentId,amount){const st=DB.students.find(x=>x.id===studentId);
  if(!st)return'Student is not registered — register first before pautang.';
  if(!st.orgFeePaid)return''+st.name+' has UNPAID org fee — dili pa pwede manghulam. Mark org fee as Paid first.';
- if(amount>availableFund())return'Amount '+peso(amount)+' exceeds available fund '+peso(availableFund())+'.';
+ if(amount>availableFund())return'Amount '+peso(amount)+' exceeds the available fund.';
  return null}
 const student=id=>DB.students.find(s=>s.id===id)||{name:'(deleted)',sid:'—',course:'—'};
 const loanTotal=l=>l.amount*(1+(+l.interest||0)/100);
@@ -472,15 +474,28 @@ const navIcon=v=>`<svg class="ic" aria-hidden="true"><use href="#${ICONS[v]}"/><
 const VIEWS=[['dashboard','Dashboard','Overview sa students, pautang, ug collections.'],['students','Students','Student registration database.'],['loans','Pautang Loans','Loans, balances, due dates and status.'],['payments','Payments','Bayad history and recording.'],['reports','Reports','Totals, top borrowers and export tools.'],['profile','My Profile','Your EVSU account, photo and pautang.']];
 $('#sideNav').innerHTML=VIEWS.slice(0,5).map(([v,t])=>`<button class="navBtn ${v==='dashboard'?'active':''}" data-view="${v}" onclick="showView('${v}')">${navIcon(v)}${t}<svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></button>`).join('');
 $('#bottomNav').innerHTML=VIEWS.map(([v,t])=>`<button class="${v==='dashboard'?'active':''}" data-view="${v}" onclick="showView('${v}')">${navIcon(v)}<span>${t.replace('Pautang Loans','Pautang').replace('My Profile','Profile')}</span></button>`).join('');
-function showView(v){$$('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));
+const isAdmin=()=>!currentUser||currentUser.role==='Org Admin';
+const myRecord=()=>currentUser?DB.students.find(s=>(s.email||'').toLowerCase()===currentUser.email.toLowerCase()||(currentUser.sid&&s.sid===currentUser.sid)):null;
+const visibleLoans=()=>{if(isAdmin())return DB.loans;const me=myRecord();return me?DB.loans.filter(l=>l.studentId===me.id):[]};
+const visiblePayments=()=>{if(isAdmin())return DB.payments;const ids=visibleLoans().map(l=>l.id);return DB.payments.filter(p=>ids.includes(p.loanId))};
+function applyRoleChrome(){const stu=!isAdmin();document.body.classList.toggle('student-mode',stu);
+ const set=(id,a,b)=>{const el=document.getElementById(id);if(el)el.textContent=stu?b:a};
+ set('dashRecentTitle','Recent Borrowers','My Pautang');
+ set('dashRecentSub','Latest pautang applications and balance status.','Imong pautang, balance ug due date.');
+ set('dashProgressTitle','Collection Progress','My Payment Progress');
+ set('dashProgressSub','Collected vs total pautang (with interest).','Pila na imong nabayran sa imong pautang.');
+ set('dashDueTitle','Due Soon Reminders','My Due Reminders');
+ set('loansSub','All loans — amount, interest, paid, balance, due date and status.','Imong pautang ra — amount, paid, balance ug due date.');
+ set('paymentsSub','Every bayad recorded, newest first.','Imong bayad ra, newest first.')}
+function showView(v){if(!isAdmin()&&(v==='students'||v==='reports')){v='dashboard';toast('Admin ra ang makakita ana bai.')}$$('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));
  $$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
  const f=VIEWS.find(x=>x[0]===v);if(v==='dashboard'&&currentUser){$('#pageTitle').innerHTML='Kumusta, '+esc(currentUser.name.split(' ')[0])+'!';$('#pageSub').textContent="Here's what's happening with your pautang today."}else{$('#pageTitle').textContent=f[1];$('#pageSub').textContent=f[2]}if(v==='profile')renderProfile();window.scrollTo({top:0,behavior:'smooth'})}
 function openModal(id){fillSelects();$('#'+id).classList.add('open')}
 function closeModal(id){$('#'+id).classList.remove('open')}
 $$('.modalBg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
 function fillSelects(){
- $('#loanStudent').innerHTML=DB.students.map(s=>`<option value="${s.id}">${esc(s.name)} — ${esc(s.sid)} (${esc(s.course)} ${esc(s.section||'')})${s.orgFeePaid?'':' • ORG FEE UNPAID'}</option>`).join('')||'<option value="">No students yet — register first</option>';
- const unpaid=DB.loans.filter(l=>loanBal(l)>0.005);
+ $('#loanStudent').innerHTML=(isAdmin()?DB.students:(myRecord()?[myRecord()]:[])).map(s=>`<option value="${s.id}">${esc(s.name)} — ${esc(s.sid)} (${esc(s.course)} ${esc(s.section||'')})${s.orgFeePaid?'':' • ORG FEE UNPAID'}</option>`).join('')||'<option value="">No students yet — register first</option>';
+ const unpaid=visibleLoans().filter(l=>loanBal(l)>0.005);
  $('#payLoan').innerHTML=unpaid.map(l=>`<option value="${l.id}">${esc(student(l.studentId).name)} — ${esc(l.purpose||'Loan')} • Balance ${peso(loanBal(l))} • Due ${fmtDate(l.due)}</option>`).join('')||'<option value="">No unpaid loans</option>';
  const courses=[...new Set(DB.students.map(s=>s.course))];
  const cur=$('#courseFilter').value;
@@ -488,31 +503,38 @@ function fillSelects(){
 }
 function render(){
  save();fillSelects();$('#datePill').textContent=new Date().toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric',year:'numeric'});$('#bellDot').style.display=DB.notifications.length?'block':'none';const nb=$('#sideNotifBadge');if(nb){nb.textContent=DB.notifications.length;nb.style.display=DB.notifications.length?'':'none'}
- const totalLoan=DB.loans.reduce((a,l)=>a+loanTotal(l),0), collected=DB.payments.reduce((a,p)=>a+ +p.amount,0);
- const outstanding=DB.loans.reduce((a,l)=>a+loanBal(l),0);
- const overdue=DB.loans.filter(l=>loanStatus(l)==='Overdue');
+ const vLoans=visibleLoans(), vPays=visiblePayments();
+ const totalLoan=vLoans.reduce((a,l)=>a+loanTotal(l),0), collected=vPays.reduce((a,p)=>a+ +p.amount,0);
+ const outstanding=vLoans.reduce((a,l)=>a+loanBal(l),0);
+ const overdue=vLoans.filter(l=>loanStatus(l)==='Overdue');
  const overdueAmt=overdue.reduce((a,l)=>a+loanBal(l),0);
  const rate=totalLoan?Math.min(100,collected/totalLoan*100):0;
- $('#stats').innerHTML=`
+ $('#stats').innerHTML=isAdmin()?`
   <div class="card stat"><small><svg class="ic" aria-hidden="true"><use href="#i-students"/></svg>Registered Students</small><div class="num">${DB.students.length}</div><p>${[...new Set(DB.students.map(s=>s.course))].length} courses</p></div>
   <div class="card stat"><small><svg class="ic" aria-hidden="true"><use href="#i-pautang"/></svg>Total Pautang</small><div class="num">${peso(totalLoan)}</div><p>${DB.loans.length} loans (with interest)</p></div>
   <div class="card stat"><small><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg>Collected</small><div class="num up">${peso(collected)}</div><p>${rate.toFixed(1)}% collection rate</p></div>
   <div class="card stat"><small><svg class="ic org" aria-hidden="true"><use href="#i-alert"/></svg>Outstanding</small><div class="num ${overdue.length?'down':''}">${peso(outstanding)}</div><p class="${overdue.length?'down':''}">${overdue.length} overdue • ${peso(overdueAmt)}</p></div>
-  <div class="card stat"><small><svg class="ic" aria-hidden="true"><use href="#i-bank"/></svg>Available Fund</small><div class="num up">${peso(availableFund())}</div><p>Fees ${peso(collectedFees())} + funds ${peso(otherFunds())} − lent ${peso(principalLent())} + payments ${peso(paymentsIn())}</p></div>`;
- const recent=[...DB.loans].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+  <div class="card stat"><small><svg class="ic" aria-hidden="true"><use href="#i-bank"/></svg>Available Fund</small><div class="num up">${peso(availableFund())}</div><p>Fees ${peso(collectedFees())} + funds ${peso(otherFunds())} − lent ${peso(principalLent())} + payments ${peso(paymentsIn())}</p></div>`
+ :(()=>{const me=myRecord(),next=vLoans.filter(l=>loanBal(l)>0.005).sort((a,b)=>a.due.localeCompare(b.due))[0];
+  return `
+  <div class="card stat"><small><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg>My Balance</small><div class="num ${overdue.length?'down':''}">${peso(outstanding)}</div><p>${overdue.length?overdue.length+' overdue':'Walay overdue'}</p></div>
+  <div class="card stat"><small><svg class="ic" aria-hidden="true"><use href="#i-pautang"/></svg>My Total Pautang</small><div class="num">${peso(totalLoan)}</div><p>${vLoans.length} loan${vLoans.length===1?'':'s'} (with interest)</p></div>
+  <div class="card stat"><small><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>My Payments</small><div class="num up">${peso(collected)}</div><p>${rate.toFixed(1)}% paid</p></div>
+  <div class="card stat"><small><svg class="ic" aria-hidden="true"><use href="#i-bank"/></svg>Org Fee</small><div class="num ${me&&me.orgFeePaid?'up':'down'}">${me?(me.orgFeePaid?'Paid':'Unpaid'):'—'}</div><p>${next?'Next due '+fmtDate(next.due):'Walay active balance'}</p></div>`})();
+ const recent=[...vLoans].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
  $('#recentLoans').innerHTML=recent.map(l=>{const s=student(l.studentId);return`<tr>
   <td><div class="who"><div class="avatar">${initials(s.name)}</div><div><b>${esc(s.name)}</b><span>${esc(l.purpose||'')}</span></div></div></td>
   <td>${peso(loanTotal(l))}</td><td><b>${peso(loanBal(l))}</b></td><td>${fmtDate(l.due)}</td><td>${pill(loanStatus(l))}</td>
   <td>${loanBal(l)>0?`<button class="btn sm" onclick="payFor('${l.id}')">Bayad</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No loans yet. Click + Pautang.</td></tr>';
  $('#donut').innerHTML=`<div class="donut" style="background:conic-gradient(var(--teal) 0 ${rate}%,#f3e7d3 ${rate}% 100%)"><div><div><b>${rate.toFixed(0)}%</b><span>COLLECTED</span></div></div></div>`;
- $('#legend').innerHTML=`<div><i style="background:var(--teal)"></i>Collected — ${peso(collected)}</div><div><i style="background:#f3d9ae"></i>Outstanding — ${peso(outstanding)}</div>`;
- const alerts=DB.loans.filter(l=>loanBal(l)>0.005&&l.due<=addDays(today(),7)).sort((a,b)=>a.due.localeCompare(b.due));
+ $('#legend').innerHTML=`<div><i style="background:var(--teal)"></i>${isAdmin()?'Collected':'Paid'} — ${peso(collected)}</div><div><i style="background:#f3d9ae"></i>${isAdmin()?'Outstanding':'Balance'} — ${peso(outstanding)}</div>`;
+ const alerts=vLoans.filter(l=>loanBal(l)>0.005&&l.due<=addDays(today(),7)).sort((a,b)=>a.due.localeCompare(b.due));
  $('#alerts').innerHTML=alerts.map(l=>{const s=student(l.studentId),od=l.due<today();return`<div class="alertItem"><span class="alertDot ${od?'red':'amber'}"></span>
   <div style="flex:1"><b>${esc(s.name)}</b> — ${peso(loanBal(l))}<p>${od?'Overdue since':'Due'} ${fmtDate(l.due)} • ${esc(l.purpose||'')} • ${esc(s.contact||'')}</p></div>
   <button class="btn sm" onclick="payFor('${l.id}')">Bayad</button></div>`}).join('')||'<div class="empty"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Walay due/overdue within 7 days.</div>';
  // students
  const q=($('#studentSearch').value||'').toLowerCase(), cf=$('#courseFilter').value;
- const studs=DB.students.filter(s=>(!cf||s.course===cf)&&JSON.stringify(s).toLowerCase().includes(q));
+ const studs=isAdmin()?DB.students.filter(s=>(!cf||s.course===cf)&&JSON.stringify(s).toLowerCase().includes(q)):[];
  $('#studentRows').innerHTML=studs.map(s=>{const ls=DB.loans.filter(l=>l.studentId===s.id);
   const bal=ls.reduce((a,l)=>a+loanBal(l),0);return`<tr>
   <td><div class="who"><div class="avatar">${initials(s.name)}</div><div><b>${esc(s.name)}</b><span>${esc(s.email||'')}</span></div></div></td>
@@ -524,7 +546,7 @@ function render(){
   <button class="btn ghost sm" onclick="delStudent('${s.id}')">Delete</button></div></td></tr>`}).join('')||'<tr><td colspan="8" class="empty">No students found.</td></tr>';
  // loans
  const lq=($('#loanSearch').value||'').toLowerCase(), sf=$('#statusFilter').value;
- const loans=[...DB.loans].sort((a,b)=>a.due.localeCompare(b.due)).filter(l=>{
+ const loans=[...vLoans].sort((a,b)=>a.due.localeCompare(b.due)).filter(l=>{
   const s=student(l.studentId);return(!sf||loanStatus(l)===sf)&&(s.name+' '+l.purpose).toLowerCase().includes(lq)});
  $('#loanRows').innerHTML=loans.map(l=>{const s=student(l.studentId),pct=loanTotal(l)?loanPaid(l)/loanTotal(l)*100:0;return`<tr>
   <td><div class="who"><div class="avatar">${s.photo?`<img src="${s.photo}" alt="">`:initials(s.name)}</div><div><b>${esc(s.name)}</b><span>${esc(s.sid)} • ${esc(s.course)}</span></div></div></td>
@@ -533,39 +555,39 @@ function render(){
   <td><div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div><span style="font-size:12px;color:var(--mut)">${pct.toFixed(0)}% paid</span></td>
   <td>${fmtDate(l.due)}</td><td>${pill(loanStatus(l))}</td>
   <td><div class="row">${loanBal(l)>0?`<button class="btn sm" onclick="payFor('${l.id}')">Bayad</button>`:''}
-  <button class="btn ghost sm" onclick="delLoan('${l.id}')">Delete</button></div></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">No loans found.</td></tr>';
+  ${isAdmin()?`<button class="btn ghost sm" onclick="delLoan('${l.id}')">Delete</button>`:''}</div></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">No loans found.</td></tr>';
  // payments
  const pq=($('#paySearch').value||'').toLowerCase();
- const pays=[...DB.payments].sort((a,b)=>b.date.localeCompare(a.date)).filter(p=>{
+ const pays=[...vPays].sort((a,b)=>b.date.localeCompare(a.date)).filter(p=>{
   const l=DB.loans.find(x=>x.id===p.loanId);return((l?student(l.studentId).name:'')+' '+p.method).toLowerCase().includes(pq)});
  $('#payRows').innerHTML=pays.map(p=>{const l=DB.loans.find(x=>x.id===p.loanId);const s=l?student(l.studentId):{name:'—'};return`<tr>
   <td>${fmtDate(p.date)}</td><td><b>${esc(s.name)}</b></td><td>${esc(l?l.purpose||'Loan':'—')}</td>
   <td><span class="pill ${p.method==='GCash'?'sky':'green'}">${esc(p.method)}</span></td>
   <td><b class="up">${peso(p.amount)}</b></td><td>${esc(p.note||'—')}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No payments yet.</td></tr>';
  // reports
- $('#reportStats').innerHTML=$('#stats').innerHTML;
- const byStudent=DB.students.map(s=>({s,bal:DB.loans.filter(l=>l.studentId===s.id).reduce((a,l)=>a+loanBal(l),0)}))
+ $('#reportStats').innerHTML=isAdmin()?$('#stats').innerHTML:'';
+ const byStudent=(isAdmin()?DB.students:[]).map(s=>({s,bal:DB.loans.filter(l=>l.studentId===s.id).reduce((a,l)=>a+loanBal(l),0)}))
   .filter(x=>x.bal>0).sort((a,b)=>b.bal-a.bal).slice(0,6);
  const max=byStudent[0]?.bal||1;
  $('#topBorrowers').innerHTML=byStudent.map(({s,bal})=>`<div style="margin-bottom:15px"><div class="row"><b>${esc(s.name)}</b><span style="color:var(--mut);font-size:12px">${esc(s.course)} ${esc(s.section||'')}</span><div class="spacer"></div><b class="warn">${peso(bal)}</b></div>
   <div class="bar" style="margin-top:7px"><i style="width:${bal/max*100}%"></i></div></div>`).join('')||'<div class="empty"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Walay outstanding balance.</div>';
- $('#fundBreakdown').innerHTML=`Available fund: <b>${peso(availableFund())}</b> = collected org fees ${peso(collectedFees())} + fund sources ${peso(otherFunds())} − principal lent ${peso(principalLent())} + payments received ${peso(paymentsIn())}. New pautang is blocked if it exceeds this.`;
- $('#fundRows').innerHTML=DB.fundSources.map(f=>`<div class="row" style="padding:8px 0;border-bottom:1px solid #f6ead6"><b>${esc(f.name)}</b><span style="color:var(--mut);font-size:12px">${fmtDate(f.date)}</span><div class="spacer"></div><b class="up">${peso(f.amount)}</b></div>`).join('')||'<div class="empty">No fund sources yet.</div>';
- $('#notifRows').innerHTML=DB.notifications.slice(0,10).map(n=>`<div class="alertItem"><div class="notifIc"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></div><div style="flex:1"><p>${esc(n.text)}</p><p>${fmtDate(n.date)}</p></div></div>`).join('')||'<div class="empty">No notifications yet.</div>';
+ $('#fundBreakdown').innerHTML=isAdmin()?`Available fund: <b>${peso(availableFund())}</b> = collected org fees ${peso(collectedFees())} + fund sources ${peso(otherFunds())} − principal lent ${peso(principalLent())} + payments received ${peso(paymentsIn())}. New pautang is blocked if it exceeds this.`:'';
+ $('#fundRows').innerHTML=(isAdmin()?DB.fundSources:[]).map(f=>`<div class="row" style="padding:8px 0;border-bottom:1px solid #f6ead6"><b>${esc(f.name)}</b><span style="color:var(--mut);font-size:12px">${fmtDate(f.date)}</span><div class="spacer"></div><b class="up">${peso(f.amount)}</b></div>`).join('')||'<div class="empty">No fund sources yet.</div>';
+ $('#notifRows').innerHTML=(isAdmin()?DB.notifications.slice(0,10):[]).map(n=>`<div class="alertItem"><div class="notifIc"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></div><div style="flex:1"><p>${esc(n.text)}</p><p>${fmtDate(n.date)}</p></div></div>`).join('')||'<div class="empty">No notifications yet.</div>';
 }
-function toggleOrgFee(id){const st=DB.students.find(x=>x.id===id);if(!st)return;st.orgFeePaid=!st.orgFeePaid;
+function toggleOrgFee(id){if(!isAdmin()){toast('Admin ra ang makausab ana.');return}const st=DB.students.find(x=>x.id===id);if(!st)return;st.orgFeePaid=!st.orgFeePaid;
  notify(st.name+' org fee marked '+(st.orgFeePaid?'PAID — now eligible to borrow.':'UNPAID — borrowing blocked.'));
  render();toast(st.orgFeePaid?'Org fee paid — pwede na manghulam.':'Org fee unpaid — borrowing blocked.')}
 function payFor(loanId){openModal('payModal');$('#payLoan').value=loanId;$('#payDate').value=today()}
 function loanFor(sid){openModal('loanModal');$('#loanStudent').value=sid}
-function delStudent(id){const s=student(id);if(!confirm('Delete student '+s.name+'? Their loans/payments will also be removed.'))return;
+function delStudent(id){if(!isAdmin()){toast('Admin ra ang maka-delete.');return}const s=student(id);if(!confirm('Delete student '+s.name+'? Their loans/payments will also be removed.'))return;
  const lids=DB.loans.filter(l=>l.studentId===id).map(l=>l.id);
  DB.payments=DB.payments.filter(p=>!lids.includes(p.loanId));DB.loans=DB.loans.filter(l=>l.studentId!==id);
  DB.students=DB.students.filter(s=>s.id!==id);render();toast('Student deleted.')}
-function delLoan(id){if(!confirm('Delete this loan and its payments?'))return;
+function delLoan(id){if(!isAdmin()){toast('Admin ra ang maka-delete.');return}if(!confirm('Delete this loan and its payments?'))return;
  DB.payments=DB.payments.filter(p=>p.loanId!==id);DB.loans=DB.loans.filter(l=>l.id!==id);render();toast('Loan deleted.')}
-function resetDemo(){if(!confirm('Reset SHARED data back to demo students/loans for ALL users?'))return;DB=seed();render();toast('Shared demo data restored.')}
-function exportCSV(kind){let rows=[],name=kind+'.csv';
+function resetDemo(){if(!isAdmin()){toast('Admin ra ang maka-reset.');return}if(!confirm('Reset SHARED data back to demo students/loans for ALL users?'))return;DB=seed();render();toast('Shared demo data restored.')}
+function exportCSV(kind){if(!isAdmin()){toast('Admin ra ang maka-export.');return}let rows=[],name=kind+'.csv';
  if(kind==='students'){rows=[['Name','Student ID','Course','Section','Contact','Email','Address','Org Fee','Org Fee Paid','Active Balance'],
   ...DB.students.map(s=>[s.name,s.sid,s.course,s.section,s.contact,s.email,s.address,s.orgFee||0,s.orgFeePaid?'Paid':'Unpaid',DB.loans.filter(l=>l.studentId===s.id).reduce((a,l)=>a+loanBal(l),0).toFixed(2)])]}
  if(kind==='loans'){rows=[['Student','Student ID','Purpose','Amount','Interest %','Total','Paid','Balance','Date','Due','Status'],
@@ -574,7 +596,7 @@ function exportCSV(kind){let rows=[],name=kind+'.csv';
   ...DB.payments.map(p=>{const l=DB.loans.find(x=>x.id===p.loanId);return[p.date,l?student(l.studentId).name:'',l?l.purpose:'',p.method,p.amount,p.note]})]}
  const csv=rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='loanpal-ph-'+name;a.click();toast('CSV exported: '+name)}
-$('#studentForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
+$('#studentForm').addEventListener('submit',e=>{e.preventDefault();if(!isAdmin()){toast('Admin ra ang maka-register og student.');return}const f=new FormData(e.target);
  if(DB.students.some(s=>s.sid===f.get('sid'))){toast('Student ID already registered.');return}
  const paid=f.get('orgFeePaid')==='1';
  DB.students.push({id:uid(),name:f.get('name'),sid:f.get('sid'),course:f.get('course'),section:f.get('section'),contact:f.get('contact'),email:f.get('email'),address:f.get('address'),orgFee:+f.get('orgFee')||0,orgFeePaid:paid});
@@ -582,25 +604,27 @@ $('#studentForm').addEventListener('submit',e=>{e.preventDefault();const f=new F
  e.target.reset();closeModal('studentModal');render();showView('students');toast('Student registered.')});
 function loanPreview(){const f=new FormData($('#loanForm'));const amt=+f.get('amount')||0,int=+f.get('interest')||0;
  const err=amt?eligibility(f.get('studentId'),amt):null;
- $('#loanPreview').innerHTML=amt?`Total to pay: <b>${peso(amt*(1+int/100))}</b> &nbsp;•&nbsp; Interest: ${peso(amt*int/100)} &nbsp;•&nbsp; Available fund: <b>${peso(availableFund())}</b>`+(err?`<br>${err}`:'<br>Eligible — registered, org fee paid, within fund.'):'Enter amount to preview total. Available fund: '+peso(availableFund())}
+ $('#loanPreview').innerHTML=amt?`Total to pay: <b>${peso(amt*(1+int/100))}</b> &nbsp;•&nbsp; Interest: ${peso(amt*int/100)}`+(isAdmin()?` &nbsp;•&nbsp; Available fund: <b>${peso(availableFund())}</b>`:'')+(err?`<br>${err}`:'<br>Eligible — registered, org fee paid, within fund.'):'Enter amount to preview total.'+(isAdmin()?' Available fund: '+peso(availableFund()):'')}
 $('#loanForm').addEventListener('input',loanPreview);
 $('#loanForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
- if(!f.get('studentId')){toast('Register a student first.');return}
- const err=eligibility(f.get('studentId'),+f.get('amount'));
+ const sid=isAdmin()?f.get('studentId'):(myRecord()?myRecord().id:null);
+ if(!sid){toast(isAdmin()?'Register a student first.':'Walay student record nga naka-link sa imong account.');return}
+ const err=eligibility(sid,+f.get('amount'));
  if(err){toast(err);$('#loanPreview').innerHTML=err;return}
- DB.loans.push({id:uid(),studentId:f.get('studentId'),amount:+f.get('amount'),interest:+f.get('interest')||0,
+ DB.loans.push({id:uid(),studentId:sid,amount:+f.get('amount'),interest:+f.get('interest')||0,
   date:f.get('date')||today(),due:f.get('due'),purpose:f.get('purpose')});
- notify('New pautang: '+student(f.get('studentId')).name+' borrowed '+peso(+f.get('amount'))+'. Available fund now '+peso(availableFund())+'.');
+ notify('New pautang: '+student(sid).name+' borrowed '+peso(+f.get('amount'))+'. Available fund now '+peso(availableFund())+'.');
  e.target.reset();$('#loanDate').value=today();$('#loanDue').value=addDays(today(),15);loanPreview();
  closeModal('loanModal');render();showView('loans');toast('Pautang saved.')});
 $('#payForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
  const loan=DB.loans.find(l=>l.id===f.get('loanId'));if(!loan){toast('No unpaid loan selected.');return}
+ if(!isAdmin()&&!visibleLoans().some(l=>l.id===loan.id)){toast('Imong pautang ra ang pwede nimo bayran diri.');return}
  const amt=Math.min(+f.get('amount'),loanBal(loan));
  DB.payments.push({id:uid(),loanId:loan.id,amount:amt,date:f.get('date')||today(),method:f.get('method'),note:f.get('note')});
  notify('Payment received: '+student(loan.studentId).name+' paid '+peso(amt)+'. Available fund now '+peso(availableFund())+'.');
  e.target.reset();$('#payDate').value=today();closeModal('payModal');render();showView('payments');
  toast(loanBal(loan)<=0.005?'Fully paid! Loan closed.':'Payment recorded. Balance: '+peso(loanBal(loan)))});
-$('#fundForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
+$('#fundForm').addEventListener('submit',e=>{e.preventDefault();if(!isAdmin()){toast('Admin ra ang makadugang og fund.');return}const f=new FormData(e.target);
  DB.fundSources.push({id:uid(),name:f.get('name'),amount:+f.get('amount'),date:today()});
  notify('Fund source added: '+f.get('name')+' '+peso(+f.get('amount'))+'. Available fund now '+peso(availableFund())+'.');
  e.target.reset();render();toast('Fund source added. Available: '+peso(availableFund()))});
@@ -636,7 +660,7 @@ function renderProfile(){if(!currentUser)return;const u=currentUser,st=myStudent
   <p>Total ${peso(loanTotal(l))} • Paid ${peso(loanPaid(l))} • Balance <b>${peso(loanBal(l))}</b> • Due ${fmtDate(l.due)}</p></div>${pill(loanStatus(l))}</div>`).join('')
   :'<div class="empty">Walay pautang under your EVSU email yet.'+(st&&!st.orgFeePaid?'<br>Org fee unpaid — dili pa pwede manghulam.':'')+'</div>'}
 function enterApp(u){currentUser=u;
- $('#login').style.display='none';$('#app').style.display='block';applyProfileChrome();render();showView('dashboard')}
+ $('#login').style.display='none';$('#app').style.display='block';applyRoleChrome();applyProfileChrome();render();showView('dashboard')}
 function logout(){if(fbAuth)fbAuth.signOut().then(()=>location.reload());else location.reload()}
 async function loadSharedAndEnter(profile){
  if(!fbDb){enterApp(profile);return}
