@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isEvsu() {
+      return request.auth != null
+        && request.auth.token.email.matches('.*@evsu[.]edu[.]ph');
+    }
+    // Shared LoanPal database (students/loans/payments/fund/notifications)
+    match /shared/main {
+      allow read, write: if isEvsu();
+    }
+    // Each user reads/writes only their own profile
+    match /users/{uid} {
+      allow read, write: if isEvsu() && request.auth.uid == uid;
+    }
+  }
+}

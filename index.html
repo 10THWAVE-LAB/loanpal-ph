@@ -145,8 +145,7 @@ tr:last-child td{border-bottom:0}
     <div><label>EVSU Email *</label><input id="liEmail" type="email" placeholder="firstname.lastname@evsu.edu.ph" autocomplete="username" required></div>
     <div><label>Password *</label><input id="liPass" type="password" placeholder="Your password" autocomplete="current-password" required></div>
     <button class="btn" type="submit">Login to LoanPal PH →</button>
-    <button class="btn ghost" type="button" id="demoBtn">Open Demo (admin@evsu.edu.ph)</button>
-    <div class="hint">Demo admin: <b>admin@evsu.edu.ph / admin123</b><br>Walay account? Tap <b>Register</b> — EVSU email ra ang dawaton. Accounts ug data saved on this device (localStorage demo).</div>
+    <div class="hint">☁️ <b>Shared database na ni (Firebase)</b> — usa ra ka database tanan phone. Walay account? Tap <b>Register</b> — EVSU email ra (@evsu.edu.ph) ang dawaton.</div>
    </form>
    <form id="registerForm" style="display:none;flex-direction:column;gap:13px">
     <div><h2>Create account 🎓</h2><p class="sub">Register gamit imong <b>EVSU email</b>. Ma-apil pud ka sa Student Registration database.</p></div>
@@ -162,7 +161,7 @@ tr:last-child td{border-bottom:0}
      <div><label>Confirm password *</label><input name="confirm" type="password" required minlength="6" placeholder="Repeat password" autocomplete="new-password"></div>
     </div>
     <button class="btn orange" type="submit">Register &amp; Enter LoanPal PH →</button>
-    <div class="hint">EVSU email ra (@evsu.edu.ph) ang ma-register. Demo account ra ni sa device — ayaw gamit og tinuod nga password nga pareha sa ubang accounts.</div>
+    <div class="hint">EVSU email ra (@evsu.edu.ph) ang ma-register. Shared Firebase account ni — gamita og password nga dili pareha sa ubang accounts.</div>
    </form>
   </div>
  </div>
@@ -240,14 +239,14 @@ tr:last-child td{border-bottom:0}
      </div><button class="btn sm" style="margin-top:12px">+ Add Fund Source</button></form>
      <div id="fundRows" style="margin-top:14px"></div></div>
     <div class="card" style="margin-bottom:14px"><h3>🔔 Notifications</h3><p class="sub">Loan, payment and fund activity, newest first.</p><div id="notifRows"></div></div>
-    <div class="card"><h3>Data Tools</h3><p class="sub">Export records or reset the demo data on this device.</p>
+    <div class="card"><h3>Data Tools</h3><p class="sub">Export records or reset the shared demo data for everyone.</p>
      <div style="display:grid;gap:10px">
       <button class="btn ghost" onclick="exportCSV('students')">⬇ Export Students CSV</button>
       <button class="btn ghost" onclick="exportCSV('loans')">⬇ Export Loans CSV</button>
       <button class="btn ghost" onclick="exportCSV('payments')">⬇ Export Payments CSV</button>
-      <button class="btn red" onclick="resetDemo()">Reset Demo Data</button>
+      <button class="btn red" onclick="resetDemo()">Reset Shared Demo Data</button>
      </div>
-     <p class="sub" style="margin-top:16px">Note: LoanPal PH demo stores data only in this browser/device. For multi-device shared database, connect Firebase/Supabase later.</p>
+     <p class="sub" style="margin-top:16px">☁️ Shared Firebase database: students, pautang, payments, fund ug notifications sync sa tanan naka-login nga EVSU accounts.</p>
     </div>
    </div>
   </div>
@@ -277,7 +276,7 @@ tr:last-child td{border-bottom:0}
     </div>
     <div>
      <div class="card" style="margin-bottom:14px"><h3>My Pautang</h3><p class="sub">Loans under your registered student record (matched by EVSU email).</p><div id="myLoans"></div></div>
-     <div class="card"><h3>Change Password</h3><p class="sub">Demo local account — password saved only on this device.</p>
+     <div class="card"><h3>Change Password</h3><p class="sub">Firebase account password — mausab sa tanan device.</p>
       <form id="passForm"><div style="display:grid;gap:12px">
        <div><label>Current password</label><input name="current" type="password" required autocomplete="current-password"></div>
        <div><label>New password</label><input name="next" type="password" required minlength="6" autocomplete="new-password"></div>
@@ -337,7 +336,14 @@ tr:last-child td{border-bottom:0}
 </div></div>
 
 <div id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+const firebaseConfig={apiKey:"AIzaSyDjxWLh_8NvpRUVw4g8XmT23qM2b2jg4bM",authDomain:"loanpalph.firebaseapp.com",projectId:"loanpalph",storageBucket:"loanpalph.firebasestorage.app",messagingSenderId:"101120819745",appId:"1:101120819745:web:ccb9dc2d86019888f0d960"};
+firebase.initializeApp(firebaseConfig);
+const fbAuth=firebase.auth(), fbDb=firebase.firestore();
+let fbUser=null, sharedReady=false, applyingRemote=false, cloudTimer=null, pendingProfile=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const peso=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const today=()=>new Date().toISOString().slice(0,10);
@@ -373,7 +379,10 @@ try{DB=JSON.parse(localStorage.getItem('loanpalph_v1'))||seed()}catch(e){DB=seed
 DB.students.forEach(st=>{if(st.orgFee===undefined)st.orgFee=500;if(st.orgFeePaid===undefined)st.orgFeePaid=true});
 if(!Array.isArray(DB.fundSources))DB.fundSources=[{id:'f1',name:'Organization starting fund',amount:20000,date:today()}];
 if(!Array.isArray(DB.notifications))DB.notifications=[];
-const save=()=>localStorage.setItem('loanpalph_v1',JSON.stringify(DB));
+const save=()=>{localStorage.setItem('loanpalph_v1',JSON.stringify(DB));
+ if(fbUser&&sharedReady&&!applyingRemote){clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{
+  fbDb.collection('shared').doc('main').set({data:DB,updatedAt:Date.now(),updatedBy:fbUser.email})
+   .catch(e=>toast('⚠️ Cloud save failed: '+e.message))},400)}};
 const collectedFees=()=>DB.students.filter(st=>st.orgFeePaid).reduce((a,st)=>a+(+st.orgFee||0),0);
 const otherFunds=()=>DB.fundSources.reduce((a,f)=>a+(+f.amount||0),0);
 const principalLent=()=>DB.loans.reduce((a,l)=>a+(+l.amount||0),0);
@@ -496,7 +505,7 @@ function delStudent(id){const s=student(id);if(!confirm('Delete student '+s.name
  DB.students=DB.students.filter(s=>s.id!==id);render();toast('Student deleted.')}
 function delLoan(id){if(!confirm('Delete this loan and its payments?'))return;
  DB.payments=DB.payments.filter(p=>p.loanId!==id);DB.loans=DB.loans.filter(l=>l.id!==id);render();toast('Loan deleted.')}
-function resetDemo(){if(!confirm('Reset all data back to demo students/loans?'))return;DB=seed();render();toast('Demo data restored.')}
+function resetDemo(){if(!confirm('Reset SHARED data back to demo students/loans for ALL users?'))return;DB=seed();render();toast('Shared demo data restored.')}
 function exportCSV(kind){let rows=[],name=kind+'.csv';
  if(kind==='students'){rows=[['Name','Student ID','Course','Section','Contact','Email','Address','Org Fee','Org Fee Paid','Active Balance'],
   ...DB.students.map(s=>[s.name,s.sid,s.course,s.section,s.contact,s.email,s.address,s.orgFee||0,s.orgFeePaid?'Paid':'Unpaid',DB.loans.filter(l=>l.studentId===s.id).reduce((a,l)=>a+loanBal(l),0).toFixed(2)])]}
@@ -539,14 +548,11 @@ $('#fundForm').addEventListener('submit',e=>{e.preventDefault();const f=new Form
 ['studentSearch','loanSearch','paySearch'].forEach(id=>$('#'+id).addEventListener('input',render));
 $('#globalSearch').addEventListener('input',e=>{showView('students');$('#studentSearch').value=e.target.value;render()});
 ['courseFilter','statusFilter'].forEach(id=>$('#'+id).addEventListener('change',render));
-/* ===== Accounts: register/login with EVSU email + profile (localStorage demo) ===== */
+/* ===== Accounts: Firebase Auth (EVSU email) + Firestore shared database ===== */
 const EVSU_RE=/^[^\s@]+@evsu\.edu\.ph$/i;
-function seedUsers(){return[
- {id:'u_admin',name:'LoanPal Admin',email:'admin@evsu.edu.ph',password:'admin123',role:'Org Admin',sid:'ADMIN-001',course:'Organization',section:'Admin',contact:'',photo:''},
- {id:'u_demo',name:'Demo Student',email:'demo@evsu.edu.ph',password:'demo123',role:'Student',sid:'2026-00001',course:'BSIT',section:'3-A',contact:'',photo:''}]}
-let USERS;try{USERS=JSON.parse(localStorage.getItem('loanpalph_users_v1'))||seedUsers()}catch(e){USERS=seedUsers()}
-const saveUsers=()=>localStorage.setItem('loanpalph_users_v1',JSON.stringify(USERS));
-let currentUser=USERS.find(u=>u.id===localStorage.getItem('loanpalph_session'))||null;
+let currentUser=null;
+function saveProfileCloud(){if(fbUser&&currentUser)fbDb.collection('users').doc(fbUser.uid)
+ .set({...currentUser,email:fbUser.email},{merge:true}).catch(e=>toast('⚠️ Profile save failed: '+e.message))}
 function authTab(t){$('#tabLogin').classList.toggle('active',t==='login');$('#tabRegister').classList.toggle('active',t==='register');
  $('#loginForm').style.display=t==='login'?'flex':'none';$('#registerForm').style.display=t==='register'?'flex':'none'}
 function authErr(id,msg){const e=$(id);e.textContent=msg;e.classList.add('show')}
@@ -570,38 +576,72 @@ function renderProfile(){if(!currentUser)return;const u=currentUser,st=myStudent
  $('#myLoans').innerHTML=mine.length?mine.map(l=>`<div class="alertItem"><div style="flex:1"><b>${esc(l.purpose||'Pautang')}</b>
   <p>Total ${peso(loanTotal(l))} • Paid ${peso(loanPaid(l))} • Balance <b>${peso(loanBal(l))}</b> • Due ${fmtDate(l.due)}</p></div>${pill(loanStatus(l))}</div>`).join('')
   :'<div class="empty">Walay pautang under your EVSU email yet.'+(st&&!st.orgFeePaid?'<br>⚠️ Org fee unpaid — dili pa pwede manghulam.':'')+'</div>'}
-function enterApp(u){currentUser=u;localStorage.setItem('loanpalph_session',u.id);saveUsers();
+function enterApp(u){currentUser=u;
  $('#login').style.display='none';$('#app').style.display='block';applyProfileChrome();render();showView('dashboard')}
-function logout(){localStorage.removeItem('loanpalph_session');location.reload()}
-$('#loginForm').addEventListener('submit',e=>{e.preventDefault();$('#loginErr').classList.remove('show');
+function logout(){fbAuth.signOut().then(()=>location.reload())}
+async function loadSharedAndEnter(profile){
+ const ref=fbDb.collection('shared').doc('main');
+ try{const snap=await ref.get();
+  if(snap.exists&&snap.data().data){DB=snap.data().data;normalizeDB()}
+  else{await ref.set({data:DB,updatedAt:Date.now(),updatedBy:fbUser.email})}
+  sharedReady=true;
+  ref.onSnapshot(s2=>{if(!s2.exists||!s2.data().data)return;
+   const incoming=JSON.stringify(s2.data().data);
+   if(incoming!==JSON.stringify(DB)){DB=s2.data().data;normalizeDB();applyingRemote=true;render();if(currentUser)renderProfile();applyingRemote=false}},
+   e=>toast('⚠️ Shared database sync error: '+e.message));
+ }catch(e){sharedReady=false;toast('⚠️ Firestore dili pa ma-access ('+e.code+') — i-publish sa ang Security Rules sa Firebase console. Local copy ra sa karon.')}
+ // ensure registered student record exists in shared DB
+ if(profile&&profile.role!=='Org Admin'&&!DB.students.some(x=>(x.email||'').toLowerCase()===profile.email.toLowerCase()||x.sid===profile.sid)){
+  DB.students.push({id:uid(),name:profile.name,sid:profile.sid,course:profile.course,section:profile.section,
+   contact:profile.contact,email:profile.email,address:'',orgFee:500,orgFeePaid:false});
+  notify('New student registered via EVSU email: '+profile.name+' (org fee UNPAID).')}
+ enterApp(profile)}
+function normalizeDB(){DB.students=DB.students||[];DB.loans=DB.loans||[];DB.payments=DB.payments||[];
+ DB.students.forEach(st=>{if(st.orgFee===undefined)st.orgFee=500;if(st.orgFeePaid===undefined)st.orgFeePaid=true});
+ if(!Array.isArray(DB.fundSources))DB.fundSources=[{id:'f1',name:'Organization starting fund',amount:20000,date:today()}];
+ if(!Array.isArray(DB.notifications))DB.notifications=[]}
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginErr').classList.remove('show');
  const email=$('#liEmail').value.trim().toLowerCase();
  if(!EVSU_RE.test(email)){authErr('#loginErr','⚠️ EVSU email ra ang dawaton — dapat @evsu.edu.ph (e.g. firstname.lastname@evsu.edu.ph).');return}
- const u=USERS.find(x=>x.email===email&&x.password===$('#liPass').value);
- if(!u){authErr('#loginErr','❌ Wrong EVSU email or password. Walay account? Tap Register. Demo: admin@evsu.edu.ph / admin123');return}
- enterApp(u);toast('👋 Kumusta, '+u.name.split(' ')[0]+'!')});
-$('#registerForm').addEventListener('submit',e=>{e.preventDefault();$('#regErr').classList.remove('show');
+ try{await fbAuth.signInWithEmailAndPassword(email,$('#liPass').value)}
+ catch(err){authErr('#loginErr','❌ '+(err.code==='auth/invalid-credential'||err.code==='auth/wrong-password'||err.code==='auth/user-not-found'
+  ?'Wrong EVSU email or password. Walay account? Tap Register.':err.message))}});
+$('#registerForm').addEventListener('submit',async e=>{e.preventDefault();$('#regErr').classList.remove('show');
  const f=new FormData(e.target),email=String(f.get('email')).trim().toLowerCase();
  if(!EVSU_RE.test(email)){authErr('#regErr','⚠️ EVSU email ra ang pwede i-register — dapat @evsu.edu.ph.');return}
- if(USERS.some(x=>x.email===email)){authErr('#regErr','⚠️ Kana nga EVSU email naka-register na. Login na lang.');return}
  if(f.get('password')!==f.get('confirm')){authErr('#regErr','⚠️ Password ug confirm password dili pareha.');return}
- const u={id:uid(),name:String(f.get('name')).trim(),email,password:String(f.get('password')),role:'Student',
+ pendingProfile={name:String(f.get('name')).trim(),email,role:'Student',
   sid:String(f.get('sid')).trim(),course:f.get('course'),section:f.get('section'),contact:f.get('contact'),photo:''};
- USERS.push(u);
- if(!DB.students.some(s=>(s.email||'').toLowerCase()===email||s.sid===u.sid)){
-  DB.students.push({id:uid(),name:u.name,sid:u.sid,course:u.course,section:u.section,contact:u.contact,
-   email,address:'',orgFee:500,orgFeePaid:false});
-  notify('New student registered via EVSU email: '+u.name+' (org fee UNPAID).')}
- enterApp(u);toast('🎉 Account created! Kumusta, '+u.name.split(' ')[0]+'!')});
-$('#demoBtn').addEventListener('click',()=>enterApp(USERS.find(x=>x.email==='admin@evsu.edu.ph')||seedUsers()[0]));
+ try{await fbAuth.createUserWithEmailAndPassword(email,String(f.get('password')))}
+ catch(err){pendingProfile=null;authErr('#regErr','❌ '+(err.code==='auth/email-already-in-use'
+  ?'Kana nga EVSU email naka-register na. Login na lang.':err.message))}});
 $('#profileForm').addEventListener('submit',e=>{e.preventDefault();if(!currentUser)return;const f=new FormData(e.target);
  Object.assign(currentUser,{name:String(f.get('name')).trim(),sid:f.get('sid'),contact:f.get('contact'),course:f.get('course'),section:f.get('section')});
  const st=myStudent();if(st)Object.assign(st,{name:currentUser.name,sid:currentUser.sid,contact:currentUser.contact,course:currentUser.course,section:currentUser.section});
- saveUsers();applyProfileChrome();render();renderProfile();toast('✅ Profile saved.')});
-$('#passForm').addEventListener('submit',e=>{e.preventDefault();if(!currentUser)return;const f=new FormData(e.target);
- if(f.get('current')!==currentUser.password){toast('❌ Wrong current password.');return}
- currentUser.password=String(f.get('next'));saveUsers();e.target.reset();toast('✅ Password updated.')});
+ saveProfileCloud();applyProfileChrome();render();renderProfile();toast('✅ Profile saved (shared).')});
+$('#passForm').addEventListener('submit',async e=>{e.preventDefault();if(!fbUser)return;const f=new FormData(e.target);
+ try{const cred=firebase.auth.EmailAuthProvider.credential(fbUser.email,String(f.get('current')));
+  await fbUser.reauthenticateWithCredential(cred);await fbUser.updatePassword(String(f.get('next')));
+  e.target.reset();toast('✅ Password updated.')}
+ catch(err){toast('❌ '+(err.code==='auth/wrong-password'||err.code==='auth/invalid-credential'?'Wrong current password.':err.message))}});
 $('#photoInput').addEventListener('change',e=>{const file=e.target.files[0];if(!file||!currentUser)return;
- const r=new FileReader();r.onload=()=>{currentUser.photo=r.result;saveUsers();applyProfileChrome();renderProfile();toast('✅ Profile photo updated.')};r.readAsDataURL(file)});
+ const img=new Image(),url=URL.createObjectURL(file);
+ img.onload=()=>{const c=document.createElement('canvas'),sc=Math.min(1,256/Math.max(img.width,img.height));
+  c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  currentUser.photo=c.toDataURL('image/jpeg',.82);saveProfileCloud();applyProfileChrome();renderProfile();
+  toast('✅ Profile photo updated (shared).')};
+ img.src=url});
 $('#loanDate').value=today();$('#loanDue').value=addDays(today(),15);$('#payDate').value=today();
-if(currentUser||new URLSearchParams(location.search).has('demo'))enterApp(currentUser||USERS[0]);else render();
+render();
+fbAuth.onAuthStateChanged(async user=>{fbUser=user;if(!user)return;
+ if(!EVSU_RE.test(user.email||'')){toast('⚠️ EVSU email ra ang pwede.');await fbAuth.signOut();return}
+ let profile=pendingProfile;pendingProfile=null;
+ try{const doc=await fbDb.collection('users').doc(user.uid).get();
+  if(doc.exists)profile={...doc.data(),email:user.email};
+  else{profile=profile||{name:user.email.split('@')[0],email:user.email,role:'Student',sid:'',course:'Other',section:'',contact:'',photo:''};
+   await fbDb.collection('users').doc(user.uid).set(profile)}
+ }catch(e){profile=profile||{name:user.email.split('@')[0],email:user.email,role:'Student',sid:'',course:'Other',section:'',contact:'',photo:''};
+  toast('⚠️ Profile cloud dili pa ma-access ('+e.code+') — i-publish sa ang Firestore Security Rules.')}
+ loadSharedAndEnter(profile)});
 </script></body></html>
