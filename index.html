@@ -229,8 +229,17 @@ body.student-mode [data-view="students"],body.student-mode [data-view="reports"]
      <div><label>Confirm password *</label><input name="confirm" type="password" required minlength="6" placeholder="Repeat password" autocomplete="new-password"></div>
     </div>
     <button class="btn orange" type="submit">Register &amp; Enter LoanPal PH →</button>
-    <div class="hint">EVSU email ra (@evsu.edu.ph) ang ma-register. Shared Firebase account ni — gamita og password nga dili pareha sa ubang accounts.</div>
+    <div class="hint">EVSU email ra (@evsu.edu.ph) ang ma-register. Human register, naay <b>verification email</b> ipadala sa imong EVSU inbox — i-click ang link didto usa ka makasulod. Shared Firebase account ni — gamita og password nga dili pareha sa ubang accounts.</div>
    </form>
+   <div id="verifyBox" style="display:none;flex-direction:column;gap:14px">
+    <div><h2>Verify sa imong EVSU email</h2>
+    <p class="sub">Gipadalaan og verification link ang <b id="verifyEmail"></b>. Ablihi imong EVSU inbox (check pud Spam), i-click ang link, dayon balik diri ug tap <b>Verified na ko</b>.</p></div>
+    <div class="err" id="verifyMsg"></div>
+    <button class="btn" type="button" onclick="checkVerified()">Verified na ko — Check →</button>
+    <button class="btn ghost" type="button" onclick="resendVerify()">Send / Resend verification email</button>
+    <button class="btn ghost" type="button" onclick="logout()">Logout</button>
+    <div class="hint">Kinahanglan verified EVSU email usa makasulod sa LoanPal PH, para walay peke nga account.</div>
+   </div>
   </div>
  </div>
 </section>
@@ -668,7 +677,7 @@ const EVSU_RE=/^[^\s@]+@evsu\.edu\.ph$/i;
 let currentUser=null;
 function saveProfileCloud(){if(fbUser&&fbDb&&currentUser)fbDb.collection('users').doc(fbUser.uid)
  .set({...currentUser,email:fbUser.email},{merge:true}).catch(e=>toast('Profile save failed: '+e.message))}
-function authTab(t){$('#tabLogin').classList.toggle('active',t==='login');$('#tabRegister').classList.toggle('active',t==='register');
+function authTab(t){const vb=document.querySelector('#verifyBox');if(vb)vb.style.display='none';document.querySelector('.authTabs').style.display='grid';$('#tabLogin').classList.toggle('active',t==='login');$('#tabRegister').classList.toggle('active',t==='register');
  $('#loginForm').style.display=t==='login'?'flex':'none';$('#registerForm').style.display=t==='register'?'flex':'none'}
 function authErr(id,msg){const e=$(id);e.textContent=msg;e.classList.add('show')}
 function avatarHTML(u){return u&&u.photo?`<img src="${u.photo}" alt="">`:esc(initials(u?u.name:'A'))}
@@ -804,8 +813,10 @@ $('#registerForm').addEventListener('submit',async e=>{e.preventDefault();$('#re
  pendingProfile={name:String(f.get('name')).trim(),email,role:'Student',
   sid:String(f.get('sid')).trim(),course:f.get('course'),section:f.get('section'),contact:f.get('contact'),photo:regPhotoData};
  if(!fbAuth){pendingProfile=null;authErr('#regErr','Dili ma-load ang Firebase — check imong internet, dayon refresh.');return}
- try{await fbAuth.createUserWithEmailAndPassword(email,String(f.get('password')))}
- catch(err){pendingProfile=null;authErr('#regErr',''+(err.code==='auth/email-already-in-use'
+ try{localStorage.setItem('loanpal_pending_profile',JSON.stringify(pendingProfile));
+  const cred=await fbAuth.createUserWithEmailAndPassword(email,String(f.get('password')));
+  try{await cred.user.sendEmailVerification()}catch(e){}}
+ catch(err){pendingProfile=null;localStorage.removeItem('loanpal_pending_profile');authErr('#regErr',''+(err.code==='auth/email-already-in-use'
   ?'Kana nga EVSU email naka-register na. Login na lang.':err.message))}});
 $('#profileForm').addEventListener('submit',e=>{e.preventDefault();if(!currentUser)return;const f=new FormData(e.target);
  Object.assign(currentUser,{name:String(f.get('name')).trim(),sid:f.get('sid'),contact:f.get('contact'),course:f.get('course'),section:f.get('section')});
@@ -823,9 +834,29 @@ $('#photoInput').addEventListener('change',e=>{const file=e.target.files[0];e.ta
   toast('Profile photo updated (shared).')})});
 $('#loanDate').value=today();$('#loanDue').value=addDays(today(),15);$('#payDate').value=today();
 render();
+function showVerify(user){
+ document.querySelector('#loginForm').style.display='none';
+ document.querySelector('#registerForm').style.display='none';
+ document.querySelector('.authTabs').style.display='none';
+ const vb=document.querySelector('#verifyBox');vb.style.display='flex';
+ document.querySelector('#verifyEmail').textContent=user.email||'';
+ document.querySelector('#login').style.display='grid';
+ document.querySelector('#app').style.display='none'}
+async function resendVerify(){if(!fbUser)return;const m=document.querySelector('#verifyMsg');
+ try{await fbUser.sendEmailVerification();m.textContent='Verification email sent sa '+fbUser.email+'. Check inbox ug Spam.';m.classList.add('show');m.style.background='#e8f7ee';m.style.color='#146c43'}
+ catch(e){m.textContent=e.code==='auth/too-many-requests'?'Daghang send na — hulata sa pipila ka minuto, dayon resend.':e.message;m.classList.add('show')}}
+async function checkVerified(){if(!fbUser)return;const m=document.querySelector('#verifyMsg');
+ try{await fbUser.reload();
+  if(fbUser.emailVerified){await fbUser.getIdToken(true);location.reload()}
+  else{m.textContent='Dili pa verified. I-click sa ang link sa verification email, dayon check balik.';m.classList.add('show')}}
+ catch(e){m.textContent=e.message;m.classList.add('show')}}
 if(fbAuth)fbAuth.onAuthStateChanged(async user=>{fbUser=user;if(!user)return;
  if(!EVSU_RE.test(user.email||'')){toast('EVSU email ra ang pwede.');await fbAuth.signOut();return}
+ if(!user.emailVerified){showVerify(user);return}
  let profile=pendingProfile;pendingProfile=null;
+ if(!profile){try{profile=JSON.parse(localStorage.getItem('loanpal_pending_profile')||'null')}catch(e){profile=null}
+  if(profile&&profile.email!==user.email)profile=null}
+ localStorage.removeItem('loanpal_pending_profile');
  try{const doc=await fbDb.collection('users').doc(user.uid).get();
   if(doc.exists)profile={...doc.data(),email:user.email};
   else{profile=profile||{name:user.email.split('@')[0],email:user.email,role:'Student',sid:'',course:'Other',section:'',contact:'',photo:''};
