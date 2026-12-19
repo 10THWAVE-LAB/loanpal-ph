@@ -147,6 +147,19 @@ body.student-mode [data-view="students"],body.student-mode [data-view="reports"]
 .alertDot.amber{background:#f59e0b;box-shadow:0 0 0 4px #ffedd5}
 .empty .ic{width:22px;height:22px;color:var(--teal);display:block;margin:0 auto 8px}
 .notifIc{width:36px;height:36px;border-radius:11px;background:#e6f7f2;display:grid;place-items:center;color:var(--teal2);flex:none}
+/* Profile photo crop / angle editor */
+#photoEditorModal{z-index:90}.photoEditor{width:min(520px,100%)}
+.cropStage{position:relative;width:min(72vw,340px);aspect-ratio:1;margin:4px auto 16px;border-radius:24px;overflow:hidden;background:#173a44;touch-action:none;cursor:grab;box-shadow:inset 0 0 0 1px rgba(23,58,68,.15),0 16px 36px rgba(90,60,20,.18)}
+.cropStage:active{cursor:grabbing}.cropStage canvas{width:100%;height:100%;display:block}
+.cropGuide{position:absolute;inset:1.5%;border:3px solid rgba(255,255,255,.95);border-radius:50%;box-shadow:0 0 0 999px rgba(10,35,42,.48);pointer-events:none}
+.cropGuide:before,.cropGuide:after{content:"";position:absolute;background:rgba(255,255,255,.45);pointer-events:none}
+.cropGuide:before{left:50%;top:8%;bottom:8%;width:1px}.cropGuide:after{top:50%;left:8%;right:8%;height:1px}
+.cropControls{display:grid;gap:13px}.cropControls label{display:flex;justify-content:space-between;align-items:center;margin:0}
+.cropControls output{color:var(--teal2);font-size:13px;letter-spacing:0;text-transform:none}
+.cropControls input[type=range]{width:100%;accent-color:var(--teal);height:28px;padding:0;border:0;background:transparent}
+.cropTools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cropTools .btn{padding:10px 6px}
+.cropHint{text-align:center;color:var(--mut);font-size:13px;line-height:1.5;margin:-4px 0 14px}
+@media(max-width:520px){.cropTools{grid-template-columns:1fr 1fr}.photoEditor{padding:19px}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-grad" viewBox="0 0 24 24"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.8V16c0 1.7 2.5 3 5.5 3s5.5-1.3 5.5-3v-4.2"/><path d="M21.5 9.5V15"/></symbol>
@@ -317,7 +330,7 @@ body.student-mode [data-view="students"],body.student-mode [data-view="reports"]
      <div style="flex:1;min-width:220px"><h3 id="profName" style="font-size:26px">Admin</h3>
       <p class="sub" id="profEmail" style="margin:2px 0">admin@evsu.edu.ph</p>
       <span class="pill green" id="profRole">Org Admin</span> <span class="pill amber" id="profFee" style="display:none"></span></div>
-     <div class="row"><label class="btn ghost sm" style="text-transform:none;letter-spacing:0;margin:0"><svg class="ic sm" aria-hidden="true"><use href="#i-camera"/></svg>Change Photo<input type="file" id="photoInput" accept="image/*" style="display:none"></label>
+     <div class="row"><button type="button" class="btn ghost sm" id="adjustPhotoBtn" onclick="adjustCurrentPhoto()">Adjust Photo</button><label class="btn ghost sm" style="text-transform:none;letter-spacing:0;margin:0"><svg class="ic sm" aria-hidden="true"><use href="#i-camera"/></svg>Change Photo<input type="file" id="photoInput" accept="image/*" style="display:none"></label>
      <button class="btn red sm" onclick="logout()">Logout</button></div>
     </div>
     <div class="kv" id="profKv"></div>
@@ -399,6 +412,25 @@ body.student-mode [data-view="students"],body.student-mode [data-view="reports"]
   <div><label>Note</label><input name="note" placeholder="Optional"></div>
  </div>
  <div class="row" style="margin-top:18px"><button type="button" class="btn ghost" onclick="closeModal('payModal')">Cancel</button><div class="spacer"></div><button class="btn">Save Payment</button></div></form>
+</div></div>
+
+<!-- Profile photo editor -->
+<div class="modalBg" id="photoEditorModal" role="dialog" aria-modal="true" aria-labelledby="photoEditorTitle"><div class="modal photoEditor">
+ <h3 id="photoEditorTitle"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Adjust Profile Photo</h3>
+ <p class="sub">I-drag ang picture aron ma-center ang nawong sa lingin. Pwede pud mag-pinch, zoom, ug i-adjust ang angle.</p>
+ <div class="cropStage" id="cropStage"><canvas id="cropCanvas" width="680" height="680" aria-label="Profile photo crop preview"></canvas><div class="cropGuide" aria-hidden="true"></div></div>
+ <p class="cropHint">Ang sulod sa lingin mao ang makita sa imong profile.</p>
+ <div class="cropControls">
+  <div><label for="cropZoom">Zoom <output id="cropZoomOut">100%</output></label><input id="cropZoom" type="range" min="100" max="300" value="100" step="1"></div>
+  <div><label for="cropAngle">Angle <output id="cropAngleOut">0°</output></label><input id="cropAngle" type="range" min="-180" max="180" value="0" step="1"></div>
+  <div class="cropTools">
+   <button type="button" class="btn ghost sm" onclick="rotateCrop(-90)">Rotate Left</button>
+   <button type="button" class="btn ghost sm" onclick="rotateCrop(90)">Rotate Right</button>
+   <button type="button" class="btn ghost sm" onclick="centerCrop()">Center</button>
+   <button type="button" class="btn ghost sm" onclick="resetCrop()">Reset</button>
+  </div>
+ </div>
+ <div class="row" style="margin-top:20px"><button type="button" class="btn ghost" onclick="closePhotoEditor()">Cancel</button><div class="spacer"></div><button type="button" class="btn" onclick="savePhotoEditor()">Use This Photo</button></div>
 </div></div>
 
 <div id="toast"></div>
@@ -646,7 +678,7 @@ function applyProfileChrome(){if(!currentUser)return;
  $('#sideName').textContent=currentUser.name;$('#sideRole').textContent=currentUser.role+' • '+currentUser.email}
 function myStudent(){return currentUser?DB.students.find(s=>(s.email||'').toLowerCase()===currentUser.email.toLowerCase()):null}
 function renderProfile(){if(!currentUser)return;const u=currentUser,st=myStudent();
- $('#profAvatar').innerHTML=avatarHTML(u);$('#profName').textContent=u.name;$('#profEmail').textContent=u.email;
+ $('#profAvatar').innerHTML=avatarHTML(u);$('#profName').textContent=u.name;$('#profEmail').textContent=u.email;$('#adjustPhotoBtn').style.display=u.photo?'inline-flex':'none';
  $('#profRole').textContent=u.role;
  const fee=$('#profFee');if(st){fee.style.display='inline-flex';fee.className='pill '+(st.orgFeePaid?'green':'red');
   fee.textContent='Org Fee '+(st.orgFeePaid?'Paid':'Unpaid')+' '+peso(st.orgFee||0)}else fee.style.display='none';
@@ -692,21 +724,76 @@ $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#login
  catch(err){authErr('#loginErr',''+(err.code==='auth/invalid-credential'||err.code==='auth/wrong-password'||err.code==='auth/user-not-found'
   ?'Wrong EVSU email or password. Walay account? Tap Register.':err.message))}});
 let regPhotoData='';
-function processPhotoFile(file,cb){
- if(!file||!/^image\//.test(file.type)){cb(null);return}
- const img=new Image(),url=URL.createObjectURL(file);
- img.onload=()=>{const side=Math.min(img.width,img.height),c=document.createElement('canvas');
-  c.width=256;c.height=256;
-  c.getContext('2d').drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,256,256);
-  URL.revokeObjectURL(url);cb(c.toDataURL('image/jpeg',.82))};
- img.onerror=()=>{URL.revokeObjectURL(url);cb(null)};
- img.src=url}
+/* ===== Profile photo crop editor: drag / pinch / zoom / angle ===== */
+const crop={img:null,url:'',zoom:1,angle:0,x:0,y:0,cb:null,pointers:new Map(),lastMid:null,lastDist:0};
+function cropMetrics(size){
+ const rad=crop.angle*Math.PI/180,co=Math.abs(Math.cos(rad)),si=Math.abs(Math.sin(rad)),w=crop.img.naturalWidth,h=crop.img.naturalHeight;
+ const base=Math.max(size/(w*co+h*si),size/(w*si+h*co)),scale=base*crop.zoom,dw=w*scale,dh=h*scale;
+ return{rad,scale,dw,dh,bw:dw*co+dh*si,bh:dw*si+dh*co}}
+function clampCrop(){
+ if(!crop.img)return;const size=$('#cropCanvas').width,m=cropMetrics(size);
+ const maxX=Math.max(0,(m.bw-size)/2),maxY=Math.max(0,(m.bh-size)/2);
+ crop.x=Math.max(-maxX,Math.min(maxX,crop.x));crop.y=Math.max(-maxY,Math.min(maxY,crop.y))}
+function drawCrop(canvas){
+ if(!crop.img)return;const size=canvas.width,ctx=canvas.getContext('2d'),m=cropMetrics(size),ratio=size/$('#cropCanvas').width;
+ ctx.clearRect(0,0,size,size);ctx.fillStyle='#173a44';ctx.fillRect(0,0,size,size);
+ ctx.save();ctx.translate(size/2+crop.x*ratio,size/2+crop.y*ratio);ctx.rotate(m.rad);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.drawImage(crop.img,-m.dw/2,-m.dh/2,m.dw,m.dh);ctx.restore()}
+function syncCropControls(){
+ $('#cropZoom').value=Math.round(crop.zoom*100);$('#cropZoomOut').textContent=Math.round(crop.zoom*100)+'%';
+ $('#cropAngle').value=Math.round(crop.angle);$('#cropAngleOut').textContent=Math.round(crop.angle)+'°'}
+function refreshCrop(){clampCrop();syncCropControls();drawCrop($('#cropCanvas'))}
+function resetCrop(){crop.zoom=1;crop.angle=0;crop.x=0;crop.y=0;refreshCrop()}
+function centerCrop(){crop.x=0;crop.y=0;refreshCrop()}
+function rotateCrop(deg){crop.angle=((crop.angle+deg+540)%360)-180;refreshCrop()}
+function openPhotoEditor(src,cb,isObjectUrl){
+ const img=new Image();
+ img.onload=()=>{if(crop.url&&crop.url!==src)URL.revokeObjectURL(crop.url);
+  crop.img=img;crop.url=isObjectUrl?src:'';crop.cb=cb;resetCrop();
+  $('#photoEditorModal').classList.add('open')};
+ img.onerror=()=>{if(isObjectUrl)URL.revokeObjectURL(src);toast('Dili ma-read ang picture — pilia og laing image.')};
+ img.src=src}
+function openPhotoFileEditor(file,cb){
+ if(!file||!/^image\//.test(file.type)){toast('Picture file ra ang pilia bai.');return}
+ openPhotoEditor(URL.createObjectURL(file),cb,true)}
+function closePhotoEditor(){
+ $('#photoEditorModal').classList.remove('open');crop.cb=null;crop.pointers.clear();
+ if(crop.url){URL.revokeObjectURL(crop.url);crop.url=''}crop.img=null}
+function savePhotoEditor(){
+ if(!crop.img||!crop.cb)return;const out=document.createElement('canvas');out.width=512;out.height=512;
+ drawCrop(out);const data=out.toDataURL('image/jpeg',.86),cb=crop.cb;closePhotoEditor();cb(data)}
+function adjustCurrentPhoto(){
+ if(!currentUser||!currentUser.photo){toast('Wala pa kay profile photo bai.');return}
+ openPhotoEditor(currentUser.photo,data=>{
+  currentUser.photo=data;const st=myStudent();if(st){st.photo=data;save()}
+  saveProfileCloud();applyProfileChrome();renderProfile();render();
+  toast('Profile photo adjusted (shared).')},false)}
+$('#cropZoom').addEventListener('input',e=>{crop.zoom=+e.target.value/100;refreshCrop()});
+$('#cropAngle').addEventListener('input',e=>{crop.angle=+e.target.value;refreshCrop()});
+(()=>{const stage=$('#cropStage');
+ const pos=e=>{const r=stage.getBoundingClientRect(),k=$('#cropCanvas').width/r.width;
+  return{x:(e.clientX-r.left)*k,y:(e.clientY-r.top)*k}};
+ stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);
+  crop.pointers.set(e.pointerId,pos(e));crop.lastMid=null;crop.lastDist=0;e.preventDefault()});
+ stage.addEventListener('pointermove',e=>{
+  if(!crop.pointers.has(e.pointerId))return;crop.pointers.set(e.pointerId,pos(e));
+  const pts=[...crop.pointers.values()],mid={x:pts.reduce((a,p)=>a+p.x,0)/pts.length,y:pts.reduce((a,p)=>a+p.y,0)/pts.length};
+  if(crop.lastMid){crop.x+=mid.x-crop.lastMid.x;crop.y+=mid.y-crop.lastMid.y}
+  if(pts.length===2){const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+   if(crop.lastDist)crop.zoom=Math.max(1,Math.min(3,crop.zoom*d/crop.lastDist));crop.lastDist=d}
+  crop.lastMid=mid;refreshCrop();e.preventDefault()});
+ const end=e=>{crop.pointers.delete(e.pointerId);crop.lastMid=null;crop.lastDist=0};
+ stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
+ stage.addEventListener('wheel',e=>{e.preventDefault();
+  crop.zoom=Math.max(1,Math.min(3,crop.zoom*(e.deltaY<0?1.08:.92)));refreshCrop()},{passive:false});
+})();
 $('#regPhotoInput').addEventListener('change',e=>{
- processPhotoFile(e.target.files[0],data=>{
-  if(!data){regPhotoData='';authErr('#regErr','Dili ma-read ang picture — pilia og laing image.');return}
+ const file=e.target.files[0];e.target.value='';
+ openPhotoFileEditor(file,data=>{
   regPhotoData=data;$('#regErr').classList.remove('show');$('#regPhotoBox').classList.remove('needPhoto');
   $('#regPhotoPrev').innerHTML='<img src="'+data+'" alt="Your profile picture">';
-  $('#regPhotoText').textContent='Picture ready. Tap again kung ilisan nimo.'})});
+  $('#regPhotoText').textContent='Picture ready ug na-adjust na. Tap again kung ilisan nimo.'})});
 $('#registerForm').addEventListener('submit',async e=>{e.preventDefault();$('#regErr').classList.remove('show');
  const f=new FormData(e.target),email=String(f.get('email')).trim().toLowerCase();
  if(!EVSU_RE.test(email)){authErr('#regErr','EVSU email ra ang pwede i-register — dapat @evsu.edu.ph.');return}
@@ -729,14 +816,11 @@ $('#passForm').addEventListener('submit',async e=>{e.preventDefault();if(!fbUser
   await fbUser.reauthenticateWithCredential(cred);await fbUser.updatePassword(String(f.get('next')));
   e.target.reset();toast('Password updated.')}
  catch(err){toast(''+(err.code==='auth/wrong-password'||err.code==='auth/invalid-credential'?'Wrong current password.':err.message))}});
-$('#photoInput').addEventListener('change',e=>{const file=e.target.files[0];if(!file||!currentUser)return;
- const img=new Image(),url=URL.createObjectURL(file);
- img.onload=()=>{const c=document.createElement('canvas'),sc=Math.min(1,256/Math.max(img.width,img.height));
-  c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
-  c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
-  currentUser.photo=c.toDataURL('image/jpeg',.82);saveProfileCloud();applyProfileChrome();renderProfile();
-  toast('Profile photo updated (shared).')};
- img.src=url});
+$('#photoInput').addEventListener('change',e=>{const file=e.target.files[0];e.target.value='';if(!file||!currentUser)return;
+ openPhotoFileEditor(file,data=>{
+  currentUser.photo=data;const st=myStudent();if(st){st.photo=data;save()}
+  saveProfileCloud();applyProfileChrome();renderProfile();render();
+  toast('Profile photo updated (shared).')})});
 $('#loanDate').value=today();$('#loanDue').value=addDays(today(),15);$('#payDate').value=today();
 render();
 if(fbAuth)fbAuth.onAuthStateChanged(async user=>{fbUser=user;if(!user)return;
